@@ -34,7 +34,7 @@ export function BotQrPanel() {
 
   return (
     <div className="space-y-3">
-      <div className="inline-block rounded-xl border border-line bg-surface p-3">
+      <div className="inline-block rounded-card border border-line bg-surface shadow-card p-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           // key 变化会强制浏览器重新请求，避免复用旧图

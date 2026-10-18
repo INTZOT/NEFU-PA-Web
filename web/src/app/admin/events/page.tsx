@@ -34,11 +34,11 @@ export default async function EventAdminPage({
           <Link href="/admin" className="text-sm text-ink-muted hover:text-ink">
             ← 管理后台
           </Link>
-          <h1 className="mt-1 text-xl font-bold">活动管理</h1>
+          <h1 className="mt-1 text-display font-bold">活动管理</h1>
         </div>
         <Link
           href="/admin/events/new"
-          className="rounded bg-brand px-4 py-2 text-sm text-white"
+          className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong"
         >
           发布活动
         </Link>
@@ -47,13 +47,13 @@ export default async function EventAdminPage({
       <Notice ok={ok} error={error} />
 
       {events.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
+        <p className="rounded-card border border-line bg-surface shadow-card p-6 text-center text-sm text-ink-muted">
           还没有活动。
         </p>
       ) : (
         <ul className="space-y-2">
           {events.map((e) => (
-            <li key={e.id} className="rounded-xl border border-line bg-surface p-4">
+            <li key={e.id} className="rounded-card border border-line bg-surface shadow-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
                   {e.format === "doubles" ? "双打" : "单打"}

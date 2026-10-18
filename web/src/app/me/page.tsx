@@ -186,10 +186,10 @@ export default async function MePage({
       ) : null}
 
       {/* ---- 身份 ---- */}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">{user.name}</h1>
+            <h1 className="text-display font-bold">{user.name}</h1>
             <p className="mt-1 text-sm text-ink-muted">{ROLE_LABEL[user.role] ?? user.role}</p>
           </div>
 
@@ -228,7 +228,7 @@ export default async function MePage({
       </section>
 
       {/* ---- 个人简介 ---- */}
-      <section id="bio" className="rounded-xl border border-line bg-surface p-4">
+      <section id="bio" className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">个人简介</h2>
         <p className="mt-1 text-sm text-ink-muted">
           一句话介绍自己，比如球龄、擅长的位置。上限 {BIO_MAX} 字。
@@ -254,7 +254,7 @@ export default async function MePage({
       </section>
 
       {/* ---- 比赛积分 ---- */}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">比赛积分</h2>
         {season ? (
           <div className="mt-3 space-y-3">
@@ -344,7 +344,7 @@ export default async function MePage({
       </section>
 
       {/* ---- 我的比赛（D-47）---- */}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">我的比赛</h2>
         {myMatches.length === 0 ? (
           <p className="mt-2 text-sm text-ink-muted">
@@ -373,7 +373,7 @@ export default async function MePage({
                   className={
                     m.delta >= 0
                       ? "tabular-nums text-ok"
-                      : "tabular-nums text-red-600"
+                      : "tabular-nums text-danger"
                   }
                 >
                   {m.delta >= 0 ? "+" : ""}
@@ -387,7 +387,7 @@ export default async function MePage({
       </section>
 
       {/* ---- 个人自评分 ---- */}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">个人自评分</h2>
         <p className="mt-1 text-sm text-ink-muted">
           这是你对自己水平的评估，用于约球时供他人参考。它不随比赛结果变化，可随时修改。
@@ -396,7 +396,7 @@ export default async function MePage({
       </section>
 
       {/* ---- 我报名的活动 ---- */}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">我报名的活动</h2>
         {myEvents.length === 0 ? (
           <p className="mt-2 text-sm text-ink-muted">
@@ -435,7 +435,7 @@ export default async function MePage({
       </section>
 
       {/* ---- 我的约球 ---- */}
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">我的约球</h2>
           <Link href="/rooms/mine" className="text-sm text-brand hover:underline">
@@ -448,7 +448,7 @@ export default async function MePage({
       </section>
 
       {/* ---- 账号凭据 ---- */}
-      <section id="credentials" className="rounded-xl border border-line bg-surface p-4">
+      <section id="credentials" className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">账号凭据</h2>
         <p className="mt-1 text-sm text-ink-muted">
           登录用的 QQ 号与学号可以自行修改，无需管理员审批（D-11）。

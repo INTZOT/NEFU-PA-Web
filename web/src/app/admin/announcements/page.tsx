@@ -35,11 +35,11 @@ export default async function AnnouncementAdminPage({
           <Link href="/admin" className="text-sm text-ink-muted hover:text-ink">
             ← 管理后台
           </Link>
-          <h1 className="mt-1 text-xl font-bold">社团公告</h1>
+          <h1 className="mt-1 text-display font-bold">社团公告</h1>
         </div>
         <Link
           href="/admin/announcements/new"
-          className="rounded bg-brand px-4 py-2 text-sm text-white"
+          className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong"
         >
           新建公告
         </Link>
@@ -48,7 +48,7 @@ export default async function AnnouncementAdminPage({
       <Notice ok={ok} error={error} />
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
+        <p className="rounded-card border border-line bg-surface shadow-card p-6 text-center text-sm text-ink-muted">
           还没有公告。点右上角「新建公告」发布第一条。
         </p>
       ) : (
@@ -58,11 +58,11 @@ export default async function AnnouncementAdminPage({
             return (
               <li
                 key={a.id}
-                className="rounded-xl border border-line bg-surface p-4"
+                className="rounded-card border border-line bg-surface shadow-card p-4"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   {a.isPinned ? (
-                    <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">置顶</span>
+                    <span className="rounded bg-warn-soft px-2 py-0.5 text-xs text-warn">置顶</span>
                   ) : null}
                   {a.category ? (
                     <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">

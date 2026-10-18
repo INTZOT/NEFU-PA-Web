@@ -21,7 +21,7 @@ export default async function ForgotWaitingPage({
   return (
     <div className="mx-auto max-w-md space-y-5">
       <div>
-        <h1 className="text-xl font-bold">最后一步：到群里确认</h1>
+        <h1 className="text-display font-bold">最后一步：到群里确认</h1>
         <p className="mt-1 text-sm text-ink-muted">
           如果该 QQ 号是社团成员，机器人已经在群里 @ 了他。
           请在群里回复「<strong>确认重置</strong>」，

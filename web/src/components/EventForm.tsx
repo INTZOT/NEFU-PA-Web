@@ -55,7 +55,7 @@ export function EventForm({
           maxLength={100}
           placeholder="如：2026 年春季匹克球友谊赛"
           defaultValue={initial?.title}
-          className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+          className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
         />
       </div>
 
@@ -67,7 +67,7 @@ export function EventForm({
           rows={4}
           placeholder="赛制、注意事项等。换行会原样保留。"
           defaultValue={initial?.description ?? ""}
-          className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+          className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
         />
       </div>
 
@@ -79,7 +79,7 @@ export function EventForm({
             name="format"
             disabled={editing}
             defaultValue={initial?.format ?? "singles"}
-            className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand disabled:bg-surface-muted"
+            className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand disabled:bg-surface-muted"
           >
             <option value="singles">单打（名额按人）</option>
             <option value="doubles">双打（名额按队）</option>
@@ -100,7 +100,7 @@ export function EventForm({
             name="mode"
             disabled={editing}
             defaultValue={initial?.mode ?? "single"}
-            className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand disabled:bg-surface-muted"
+            className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand disabled:bg-surface-muted"
           >
             <option value="single">单场（逐场手工录入）</option>
             <option value="round_robin">循环赛（自动排对阵，仅单打）</option>
@@ -120,7 +120,7 @@ export function EventForm({
             min={1}
             required
             defaultValue={initial?.capacity ?? 16}
-            className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           />
           <p className="mt-1 text-xs text-ink-muted">双打填队伍数，一支队算一个名额。</p>
         </div>
@@ -133,7 +133,7 @@ export function EventForm({
             maxLength={80}
             placeholder="如：体育馆 3 号场"
             defaultValue={initial?.location ?? ""}
-            className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           />
         </div>
       </div>
@@ -147,7 +147,7 @@ export function EventForm({
             type="datetime-local"
             required
             defaultValue={toLocalInput(initial?.startAt ?? null)}
-            className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           />
         </div>
 
@@ -160,7 +160,7 @@ export function EventForm({
             name="registrationDeadline"
             type="datetime-local"
             defaultValue={toLocalInput(initial?.registrationDeadline ?? null)}
-            className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           />
           <p className="mt-1 text-xs text-ink-muted">留空则默认赛前 24 小时。</p>
         </div>
@@ -172,7 +172,7 @@ export function EventForm({
           <select
             id="status"
             name="status"
-            className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           >
             <option value="draft">草稿（不公开、不能报名）</option>
             <option value="open">开放报名</option>
@@ -181,7 +181,7 @@ export function EventForm({
       )}
 
       <div className="flex items-center gap-3 pt-2">
-        <button type="submit" className="rounded bg-brand px-4 py-2 text-sm text-white">
+        <button type="submit" className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong">
           {submitLabel}
         </button>
         <Link href="/admin/events" className="text-sm text-ink-muted hover:text-ink">

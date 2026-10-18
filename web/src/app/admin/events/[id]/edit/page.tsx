@@ -27,7 +27,7 @@ export default async function EventEditPage({
   if (event.status === "finished") {
     return (
       <div className="mx-auto max-w-md space-y-4">
-        <h1 className="text-xl font-bold">修改活动</h1>
+        <h1 className="text-display font-bold">修改活动</h1>
         <p className="rounded-xl border border-warn/25 bg-warn-soft p-4 text-sm text-ink">
           已结束的活动不能再修改 —— 那是历史记录，改了会让「当时是什么活动」失真。
           如果需要更正，请先「撤回结束」。
@@ -45,7 +45,7 @@ export default async function EventEditPage({
         ← 回到活动
       </Link>
       <div>
-        <h1 className="text-xl font-bold">修改活动</h1>
+        <h1 className="text-display font-bold">修改活动</h1>
         <p className="mt-1 text-sm text-ink-muted">
           改了时间或地点后，已报名的成员需要自行留意 —— 当前不会自动通知。
         </p>

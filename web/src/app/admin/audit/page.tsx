@@ -29,18 +29,18 @@ export default async function AuditPage() {
         <Link href="/admin" className="text-sm text-ink-muted hover:text-ink">
           ← 管理后台
         </Link>
-        <h1 className="mt-1 text-xl font-bold">操作记录</h1>
+        <h1 className="mt-1 text-display font-bold">操作记录</h1>
         <p className="mt-1 text-sm text-ink-muted">
           记录管理动作。超级管理员账号是共用的，因此这里记录的是「账号」而非具体的人。
         </p>
       </div>
 
       {entries.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
+        <p className="rounded-card border border-line bg-surface shadow-card p-6 text-center text-sm text-ink-muted">
           还没有操作记录。
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
           <table className="w-full text-sm">
             <thead className="bg-canvas text-left text-xs text-ink-muted">
               <tr>

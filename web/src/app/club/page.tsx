@@ -20,7 +20,7 @@ export default async function ClubPage() {
       </div>
 
       {filled.length === 0 ? (
-        <div className="space-y-3 rounded-xl border border-line bg-surface p-6 text-sm text-ink-muted">
+        <div className="space-y-3 rounded-card border border-line bg-surface shadow-card p-6 text-sm text-ink-muted">
           <p className="font-medium text-ink">介绍内容尚未填写</p>
           <p>
             管理员登录后可在「管理 → 社团介绍」中填写概况、组织架构、章程与联系方式。
@@ -40,7 +40,7 @@ export default async function ClubPage() {
             .map((s) => (
               <section
                 key={s.slug}
-                className="rounded-xl border border-line bg-surface p-4"
+                className="rounded-card border border-line bg-surface shadow-card p-4"
               >
                 <h2 className="font-semibold">{s.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap text-ink">
@@ -58,7 +58,7 @@ export default async function ClubPage() {
               <Link
                 key={p.id}
                 href="/gallery"
-                className="overflow-hidden rounded-xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-brand"
+                className="overflow-hidden rounded-card border border-line bg-surface shadow-card transition hover:-translate-y-0.5 hover:border-brand"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

@@ -26,7 +26,7 @@ export default async function SeasonsAdminPage({
         <Link href="/admin" className="text-sm text-ink-muted hover:text-ink">
           ← 管理后台
         </Link>
-        <h1 className="mt-1 text-xl font-bold">赛季管理</h1>
+        <h1 className="mt-1 text-display font-bold">赛季管理</h1>
         <p className="mt-1 text-sm text-ink-muted">
           一赛季 = 一学年。学年结束当天自动归档（旧赛季数据完整保留），
           新赛季所有成员重新从 500 起算。
@@ -46,21 +46,21 @@ export default async function SeasonsAdminPage({
           key={s.id}
           action={`/api/admin/seasons/${s.id}`}
           method="post"
-          className="space-y-3 rounded-xl border border-line bg-surface p-4"
+          className="space-y-3 rounded-card border border-line bg-surface shadow-card p-4"
         >
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold">{s.name}</h2>
             <span
               className={
                 s.status === "active"
-                  ? "rounded bg-green-100 px-2 py-0.5 text-xs text-green-800"
+                  ? "rounded bg-ok-soft px-2 py-0.5 text-xs text-ok"
                   : "rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted"
               }
             >
               {s.status === "active" ? "进行中" : "已归档"}
             </span>
             {s.isEstimated ? (
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+              <span className="rounded bg-warn-soft px-2 py-0.5 text-xs text-warn">
                 起止日期为推断值，请校正
               </span>
             ) : null}
@@ -125,13 +125,13 @@ export default async function SeasonsAdminPage({
             </label>
           </div>
 
-          <button type="submit" className="rounded bg-brand px-4 py-2 text-sm text-white">
+          <button type="submit" className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong">
             保存{s.name}的日期
           </button>
         </form>
       ))}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">开启新赛季</h2>
         <p className="mt-1 text-xs text-ink-muted">
           新建后当前赛季会转为归档（数据保留），成员在新赛季重新从 500 起算。

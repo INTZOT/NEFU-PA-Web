@@ -38,7 +38,7 @@ export default async function RatingAdminPage({
         <Link href="/admin" className="text-sm text-ink-muted hover:text-ink">
           ← 管理后台
         </Link>
-        <h1 className="mt-1 text-xl font-bold">成绩录入</h1>
+        <h1 className="mt-1 text-display font-bold">成绩录入</h1>
         <p className="mt-1 text-sm text-ink-muted">
           录入官方比赛结果，系统按标准 ELO（K=40）自动结算，双方增减为零和。
         </p>
@@ -47,12 +47,12 @@ export default async function RatingAdminPage({
       <Notice ok={ok} error={error} />
 
       {!season ? (
-        <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded border border-warn/25 bg-warn-soft px-3 py-2 text-sm text-warn">
           当前没有进行中的赛季，无法结算积分。请先配置赛季起止日期。
         </p>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">撤销最近一场</h2>
         <p className="mt-1 text-xs text-ink-muted">
           录错时可以撤销，但只能撤最近一场 —— ELO 是链式的，撤销中间某场会让其后所有场次失去依据。
@@ -60,7 +60,7 @@ export default async function RatingAdminPage({
         <form action="/api/admin/rating/revoke" method="post" className="mt-3">
           <button
             type="submit"
-            className="rounded border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50"
+            className="rounded border border-danger/40 px-3 py-1.5 text-sm text-danger hover:bg-danger-soft"
           >
             撤销最近一场结算
           </button>
@@ -81,7 +81,7 @@ export default async function RatingAdminPage({
         )}
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold">逐场录入</h2>
@@ -92,7 +92,7 @@ export default async function RatingAdminPage({
           </div>
           <Link
             href="/admin/rating/record"
-            className="rounded bg-brand px-4 py-2 text-sm text-white"
+            className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong"
           >
             录入一场
           </Link>

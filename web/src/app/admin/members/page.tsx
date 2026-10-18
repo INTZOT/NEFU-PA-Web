@@ -30,7 +30,7 @@ export default async function MembersAdminPage({
         <Link href="/admin" className="text-sm text-ink-muted hover:text-ink">
           ← 管理后台
         </Link>
-        <h1 className="mt-1 text-xl font-bold">成员与权限</h1>
+        <h1 className="mt-1 text-display font-bold">成员与权限</h1>
         <p className="mt-1 text-sm text-ink-muted">
           管理员由超级管理员设置。管理员可以发布公告与活动，并在自动流程失效时做人工兜底。
         </p>
@@ -48,7 +48,7 @@ export default async function MembersAdminPage({
           return (
             <li
               key={m.id}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4"
+              className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface shadow-card p-4"
             >
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -160,7 +160,7 @@ export default async function MembersAdminPage({
                       </button>
                     </form>
                   </div>
-                  <p className="mt-2 text-xs text-amber-700">
+                  <p className="mt-2 text-xs text-warn">
                     ⚠️ 这两项都是对他人账号的直接改动，会记入操作记录。
                   </p>
                 </details>

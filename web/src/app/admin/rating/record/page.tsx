@@ -36,7 +36,7 @@ export default async function RecordMatchPage({
         ← 成绩录入
       </Link>
       <div>
-        <h1 className="text-xl font-bold">录入比赛结果</h1>
+        <h1 className="text-display font-bold">录入比赛结果</h1>
         <p className="mt-1 text-sm text-ink-muted">
           选择双方成员与胜方，系统按标准 ELO 自动结算。单打每侧 1 人，双打每侧 2 人。
         </p>
@@ -45,20 +45,20 @@ export default async function RecordMatchPage({
       <Notice error={error} />
 
       {!season ? (
-        <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded border border-warn/25 bg-warn-soft px-3 py-2 text-sm text-warn">
           当前没有进行中的赛季，无法结算。
         </p>
       ) : null}
 
       {events.length === 0 ? (
-        <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded border border-warn/25 bg-warn-soft px-3 py-2 text-sm text-warn">
           还没有已发布的赛事。请先在「活动管理」中发布一个活动。
         </p>
       ) : (
         <form
           action="/api/admin/rating/settle"
           method="post"
-          className="space-y-4 rounded-xl border border-line bg-surface p-4"
+          className="space-y-4 rounded-card border border-line bg-surface shadow-card p-4"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -68,7 +68,7 @@ export default async function RecordMatchPage({
                 name="eventId"
                 required
                 defaultValue={eventId ?? ""}
-                className="mt-1 w-full rounded border border-line-strong px-3 py-2"
+                className="mt-1 w-full rounded-control border border-line-strong px-3 py-2"
               >
                 <option value="">请选择</option>
                 {events.map((e) => (
@@ -85,7 +85,7 @@ export default async function RecordMatchPage({
                 id="format"
                 name="format"
                 required
-                className="mt-1 w-full rounded border border-line-strong px-3 py-2"
+                className="mt-1 w-full rounded-control border border-line-strong px-3 py-2"
               >
                 <option value="singles">单打（每侧 1 人）</option>
                 <option value="doubles">双打（每侧 2 人）</option>
@@ -104,7 +104,7 @@ export default async function RecordMatchPage({
                 multiple
                 required
                 size={6}
-                className="mt-1 w-full rounded border border-line-strong px-3 py-2"
+                className="mt-1 w-full rounded-control border border-line-strong px-3 py-2"
               >
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -124,7 +124,7 @@ export default async function RecordMatchPage({
                 multiple
                 required
                 size={6}
-                className="mt-1 w-full rounded border border-line-strong px-3 py-2"
+                className="mt-1 w-full rounded-control border border-line-strong px-3 py-2"
               >
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -146,7 +146,7 @@ export default async function RecordMatchPage({
           </div>
 
           <div className="flex items-center gap-3 pt-2">
-            <button type="submit" className="rounded bg-brand px-4 py-2 text-sm text-white">
+            <button type="submit" className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong">
               结算
             </button>
             <span className="text-xs text-ink-muted">

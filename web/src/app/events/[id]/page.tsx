@@ -70,7 +70,7 @@ export default async function EventDetailPage({
 
       <Notice ok={ok} error={error} />
 
-      <article className="rounded-xl border border-line bg-surface p-5">
+      <article className="rounded-card border border-line bg-surface shadow-card p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
             {event.format === "doubles" ? "双打" : "单打"}
@@ -81,7 +81,7 @@ export default async function EventDetailPage({
           </span>
         </div>
 
-        <h1 className="mt-2 text-xl font-bold">{event.title}</h1>
+        <h1 className="mt-2 text-display font-bold">{event.title}</h1>
 
         <dl className="mt-3 grid gap-y-2 text-sm sm:grid-cols-2">
           <dt className="text-ink-muted">开始时间</dt>
@@ -116,7 +116,7 @@ export default async function EventDetailPage({
       {matches.length > 0 ? (
         <section className="space-y-2">
           <h2 className="font-semibold">比赛结果</h2>
-          <ul className="space-y-1 rounded-xl border border-line bg-surface p-3 text-sm">
+          <ul className="space-y-1 rounded-card border border-line bg-surface shadow-card p-3 text-sm">
             {matches.map((m, i) => (
               <li key={m.id} className="flex flex-wrap items-center gap-2">
                 <span className="w-6 shrink-0 text-xs text-ink-subtle">{i + 1}.</span>
@@ -137,7 +137,7 @@ export default async function EventDetailPage({
         </section>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         {!user ? (
           <p className="text-sm text-ink-muted">
             报名需要登录。
@@ -147,7 +147,7 @@ export default async function EventDetailPage({
           </p>
         ) : myStatus === "registered" ? (
           <div className="space-y-2">
-            <p className="text-sm text-green-700">你已经报名成功。</p>
+            <p className="text-sm text-ok">你已经报名成功。</p>
 
             {event.format === "doubles" ? (
               partner ? (
@@ -185,7 +185,7 @@ export default async function EventDetailPage({
             ) : null}
             {cancellable ? (
               <form action={`/api/events/${event.id}/cancel`} method="post">
-                <button type="submit" className="text-sm text-red-600 hover:text-red-800">
+                <button type="submit" className="text-sm text-danger hover:text-danger">
                   取消报名
                 </button>
               </form>
@@ -197,13 +197,13 @@ export default async function EventDetailPage({
           </div>
         ) : myStatus === "waitlisted" ? (
           <div className="space-y-2">
-            <p className="text-sm text-amber-700">名额已满，你在候补队列中。</p>
+            <p className="text-sm text-warn">名额已满，你在候补队列中。</p>
             <p className="text-xs text-ink-muted">
               有人取消时会自动递补，无需操作。
             </p>
             {cancellable ? (
               <form action={`/api/events/${event.id}/cancel`} method="post">
-                <button type="submit" className="text-sm text-red-600 hover:text-red-800">
+                <button type="submit" className="text-sm text-danger hover:text-danger">
                   退出候补
                 </button>
               </form>
@@ -211,7 +211,7 @@ export default async function EventDetailPage({
           </div>
         ) : open ? (
           <form action={`/api/events/${event.id}/register`} method="post">
-            <button type="submit" className="rounded bg-brand px-4 py-2 text-sm text-white">
+            <button type="submit" className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong">
               {event.remaining > 0 ? "报名" : "名额已满，加入候补"}
             </button>
           </form>

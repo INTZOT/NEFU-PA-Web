@@ -37,7 +37,7 @@ export default async function NotificationsPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">
+        <h1 className="text-display font-bold">
           消息
           {unread > 0 ? (
             <span className="ml-2 align-middle text-sm font-normal text-ink-muted">
@@ -59,7 +59,7 @@ export default async function NotificationsPage() {
       </div>
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
+        <p className="rounded-card border border-line bg-surface shadow-card p-6 text-center text-sm text-ink-muted">
           暂无消息。约球有人申请、报名被审核时会在这里通知你。
         </p>
       ) : (

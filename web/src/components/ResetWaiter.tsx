@@ -69,7 +69,7 @@ export function ResetWaiter({ qq }: { qq: string }) {
             type="password"
             required
             minLength={6}
-            className="w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           />
           <span className="mt-1 block text-xs text-ink-muted">至少 6 位</span>
         </label>
@@ -80,7 +80,7 @@ export function ResetWaiter({ qq }: { qq: string }) {
             type="password"
             required
             minLength={6}
-            className="w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           />
         </label>
 
@@ -108,7 +108,7 @@ export function ResetWaiter({ qq }: { qq: string }) {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
+    <div className="flex items-center gap-3 rounded-card border border-line bg-surface shadow-card p-4 text-sm">
       <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
       <span className="text-ink-muted">等待你在群里确认…（确认后本页会出现改密表单）</span>
     </div>

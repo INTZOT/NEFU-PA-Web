@@ -14,19 +14,19 @@ export default async function AnnouncementsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold">社团公告</h1>
+      <h1 className="text-display font-bold">社团公告</h1>
 
       {items.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
+        <p className="rounded-card border border-line bg-surface shadow-card p-6 text-center text-sm text-ink-muted">
           暂无公告。
         </p>
       ) : (
         <ul className="space-y-3">
           {items.map((a) => (
-            <li key={a.id} className="rounded-xl border border-line bg-surface p-4">
+            <li key={a.id} className="rounded-card border border-line bg-surface shadow-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 {a.isPinned ? (
-                  <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                  <span className="rounded bg-warn-soft px-2 py-0.5 text-xs text-warn">
                     置顶
                   </span>
                 ) : null}

@@ -54,10 +54,10 @@ export default async function MemberPage({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">{member.name}</h1>
+            <h1 className="text-display font-bold">{member.name}</h1>
             <p className="mt-1 text-sm text-ink-muted">
               {ROLE_LABEL[member.role] ?? member.role}
             </p>
@@ -80,7 +80,7 @@ export default async function MemberPage({
         )}
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">水平自评</h2>
         <p className="mt-3 text-2xl font-bold tabular-nums">
           {member.selfRating}
@@ -93,7 +93,7 @@ export default async function MemberPage({
         </p>
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">比赛积分</h2>
         {season ? (
           member.rating !== null ? (

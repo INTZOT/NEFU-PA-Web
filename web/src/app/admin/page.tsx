@@ -12,7 +12,7 @@ export default async function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold">管理后台</h1>
+        <h1 className="text-display font-bold">管理后台</h1>
         <p className="mt-1 text-sm text-ink-muted">
           当前登录：{user.name}
         </p>
@@ -24,7 +24,7 @@ export default async function AdminPage() {
       <div className="grid gap-3 sm:grid-cols-2">
         <Link
           href="/admin/announcements"
-          className="rounded-xl border border-line bg-surface p-4 transition hover:border-brand"
+          className="rounded-card border border-line bg-surface shadow-card p-4 transition hover:border-brand"
         >
           <h2 className="font-semibold">社团公告</h2>
           <p className="mt-1 text-sm text-ink-muted">
@@ -34,7 +34,7 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/club"
-          className="rounded-xl border border-line bg-surface p-4 transition hover:border-brand"
+          className="rounded-card border border-line bg-surface shadow-card p-4 transition hover:border-brand"
         >
           <h2 className="font-semibold">社团介绍</h2>
           <p className="mt-1 text-sm text-ink-muted">
@@ -45,7 +45,7 @@ export default async function AdminPage() {
         {isSuperAdmin(user) ? (
           <Link
             href="/admin/members"
-            className="rounded-xl border border-line bg-surface p-4 transition hover:border-brand"
+            className="rounded-card border border-line bg-surface shadow-card p-4 transition hover:border-brand"
           >
             <h2 className="font-semibold">成员与权限</h2>
             <p className="mt-1 text-sm text-ink-muted">
@@ -57,7 +57,7 @@ export default async function AdminPage() {
         {isSuperAdmin(user) ? (
           <Link
             href="/admin/audit"
-            className="rounded-xl border border-line bg-surface p-4 transition hover:border-brand"
+            className="rounded-card border border-line bg-surface shadow-card p-4 transition hover:border-brand"
           >
             <h2 className="font-semibold">操作记录</h2>
             <p className="mt-1 text-sm text-ink-muted">
@@ -69,7 +69,7 @@ export default async function AdminPage() {
         {isSuperAdmin(user) ? (
           <Link
             href="/admin/seasons"
-            className="rounded-xl border border-line bg-surface p-4 transition hover:border-brand"
+            className="rounded-card border border-line bg-surface shadow-card p-4 transition hover:border-brand"
           >
             <h2 className="font-semibold">赛季管理</h2>
             <p className="mt-1 text-sm text-ink-muted">
@@ -110,7 +110,7 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/events"
-          className="rounded-xl border border-line bg-surface p-4 transition hover:border-brand"
+          className="rounded-card border border-line bg-surface shadow-card p-4 transition hover:border-brand"
         >
           <h2 className="font-semibold">社团活动</h2>
           <p className="mt-1 text-sm text-ink-muted">
@@ -120,7 +120,7 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/rating"
-          className="rounded-xl border border-line bg-surface p-4 transition hover:border-brand"
+          className="rounded-card border border-line bg-surface shadow-card p-4 transition hover:border-brand"
         >
           <h2 className="font-semibold">成绩录入</h2>
           <p className="mt-1 text-sm text-ink-muted">

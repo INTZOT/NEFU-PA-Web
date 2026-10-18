@@ -28,8 +28,8 @@ export default async function LeaderboardPage({
   if (!selected) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-bold">积分排行</h1>
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
+        <h1 className="text-display font-bold">积分排行</h1>
+        <p className="rounded-card border border-line bg-surface shadow-card p-6 text-center text-sm text-ink-muted">
           还没有赛季。管理员配置赛季起止日期后，这里会显示排行。
         </p>
       </div>
@@ -52,7 +52,7 @@ export default async function LeaderboardPage({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold">积分排行</h1>
+          <h1 className="text-display font-bold">积分排行</h1>
           <p className="mt-1 text-sm text-ink-muted">
             只统计官方比赛产生的积分（标准 ELO，K=40，零和）。个人自评分不在榜上。
           </p>
@@ -85,9 +85,9 @@ export default async function LeaderboardPage({
           name="q"
           defaultValue={q ?? ""}
           placeholder="按姓名或学号搜索"
-          className="rounded border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand"
+          className="rounded-control border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand"
         />
-        <button type="submit" className="rounded border border-line-strong px-3 py-2 text-sm">
+        <button type="submit" className="rounded-control border border-line-strong px-3 py-2 text-sm">
           搜索
         </button>
         {q ? (
@@ -99,11 +99,11 @@ export default async function LeaderboardPage({
       </form>
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
+        <p className="rounded-card border border-line bg-surface shadow-card p-6 text-center text-sm text-ink-muted">
           {q ? "没有匹配的成员。" : "本赛季还没有人获得积分。"}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
           <table className="w-full text-sm">
             <thead className="bg-canvas text-left text-xs text-ink-muted">
               <tr>
@@ -118,13 +118,13 @@ export default async function LeaderboardPage({
               {rows.map((r) => (
                 <tr
                   key={r.userId}
-                  className={r.userId === user.id ? "border-t border-line bg-amber-50" : "border-t border-line"}
+                  className={r.userId === user.id ? "border-t border-line bg-warn-soft" : "border-t border-line"}
                 >
                   <td className="px-3 py-2 text-ink-muted">{r.rank}</td>
                   <td className="px-3 py-2">
                     <MemberLink userId={r.userId} name={r.name} />
                     {r.userId === user.id ? (
-                      <span className="ml-2 text-xs text-amber-700">（我）</span>
+                      <span className="ml-2 text-xs text-warn">（我）</span>
                     ) : null}
                   </td>
                   <td className="px-3 py-2 text-right font-semibold">{r.rating}</td>

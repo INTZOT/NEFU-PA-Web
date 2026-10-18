@@ -26,7 +26,7 @@ export default async function MyRoomsPage({
   const RoomList = ({ rooms }: { rooms: typeof initiated }) => (
     <ul className="space-y-2">
       {rooms.map((r) => (
-        <li key={r.id} className="rounded-xl border border-line bg-surface p-3">
+        <li key={r.id} className="rounded-card border border-line bg-surface shadow-card p-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
               {STATUS_LABEL[r.status] ?? r.status}
@@ -35,7 +35,7 @@ export default async function MyRoomsPage({
               {formatRoomTime(r.startAt, r.endAt)}
             </Link>
             {r.pendingCount > 0 ? (
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+              <span className="rounded bg-warn-soft px-2 py-0.5 text-xs text-warn">
                 待处理 {r.pendingCount}
               </span>
             ) : null}
@@ -55,11 +55,11 @@ export default async function MyRoomsPage({
           <Link href="/rooms" className="text-sm text-ink-muted hover:text-ink">
             ← 约球大厅
           </Link>
-          <h1 className="mt-1 text-xl font-bold">我的约球</h1>
+          <h1 className="mt-1 text-display font-bold">我的约球</h1>
         </div>
         <Link
           href="/rooms/new"
-          className="rounded bg-brand px-4 py-2 text-sm text-white"
+          className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong"
         >
           发起约球
         </Link>
@@ -68,7 +68,7 @@ export default async function MyRoomsPage({
       <Notice ok={ok} error={error} />
 
       {pendingTotal > 0 ? (
-        <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="rounded border border-warn/25 bg-warn-soft px-3 py-2 text-sm text-warn">
           你有 {pendingTotal} 条待处理的加入申请，点进对应房间即可审批。
         </p>
       ) : null}

@@ -76,7 +76,7 @@ export default async function EventAdminDetailPage({
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{event.title}</h1>
+          <h1 className="text-display font-bold">{event.title}</h1>
           {event.status === "finished" ? null : (
             <Link
               href={`/admin/events/${id}/edit`}
@@ -106,7 +106,7 @@ export default async function EventAdminDetailPage({
 
       {/* 状态流转（D-47）：此前活动一旦创建就永远停在「报名中」，不能关闭也不能结束 */}
       {transitions.length > 0 ? (
-        <section className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3">
+        <section className="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface shadow-card p-3">
           <span className="text-sm text-ink-muted">活动状态：</span>
           {transitions.map((t) => (
             <form key={t.status} action={`/api/admin/events/${id}/status`} method="post">
@@ -134,7 +134,7 @@ export default async function EventAdminDetailPage({
         </p>
 
         {registered.length === 0 ? (
-          <p className="rounded-xl border border-line bg-surface p-4 text-sm text-ink-muted">
+          <p className="rounded-card border border-line bg-surface shadow-card p-4 text-sm text-ink-muted">
             还没有人报名。
           </p>
         ) : (
@@ -142,7 +142,7 @@ export default async function EventAdminDetailPage({
             {registered.map((r) => (
               <li
                 key={r.userId}
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-3"
+                className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface shadow-card p-3"
               >
                 <div className="flex-1">
                   <span className="font-medium">{r.name}</span>
@@ -152,7 +152,7 @@ export default async function EventAdminDetailPage({
                   <span
                     className={
                       r.status === "absent"
-                        ? "ml-2 rounded bg-red-100 px-2 py-0.5 text-xs text-red-800"
+                        ? "ml-2 rounded bg-danger-soft px-2 py-0.5 text-xs text-danger"
                         : "ml-2 rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted"
                     }
                   >
@@ -204,7 +204,7 @@ export default async function EventAdminDetailPage({
           <p className="text-xs text-ink-muted">
             有人取消时按此顺序自动递补（D-28）。缺席过的人排在同条件下的后面。
           </p>
-          <ol className="space-y-1 rounded-xl border border-line bg-surface p-3 text-sm">
+          <ol className="space-y-1 rounded-card border border-line bg-surface shadow-card p-3 text-sm">
             {waitlisted.map((r, i) => (
               <li key={r.userId}>
                 {i + 1}. {r.name}

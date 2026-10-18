@@ -35,10 +35,10 @@ export default async function AnnouncementDetailPage({
         ← 社团公告
       </Link>
 
-      <article className="rounded-xl border border-line bg-surface p-5">
+      <article className="rounded-card border border-line bg-surface shadow-card p-5">
         <div className="flex flex-wrap items-center gap-2">
           {announcement.isPinned ? (
-            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">置顶</span>
+            <span className="rounded bg-warn-soft px-2 py-0.5 text-xs text-warn">置顶</span>
           ) : null}
           {announcement.category ? (
             <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
@@ -52,7 +52,7 @@ export default async function AnnouncementDetailPage({
           ) : null}
         </div>
 
-        <h1 className="mt-2 text-xl font-bold">{announcement.title}</h1>
+        <h1 className="mt-2 text-display font-bold">{announcement.title}</h1>
         <p className="mt-2 text-xs text-ink-subtle">
           {formatTime(announcement.publishedAt)}
           {announcement.authorName ? ` · ${announcement.authorName}` : ""}

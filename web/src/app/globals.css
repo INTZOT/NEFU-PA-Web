@@ -11,6 +11,9 @@
  * 取值来源：社团 logo 的颜色直方图统计（不是估的）——
  *   主蓝 #0074CB 是 logo 中占比最大的颜色；
  *   点缀色 #E0FD47 取自匹克球的高光。
+ *
+ * ⚠️ 本轮（视觉体系 2.0）只扩展、不改既有色值 ——
+ *    颜色是最容易波及全站的改动，而在没有视觉回归手段时改色风险最高。
  */
 @theme {
   /* ---- 品牌色 ---- */
@@ -46,6 +49,41 @@
   --color-warn-soft: #fff6e0;
   --color-danger: #c0342c;
   --color-danger-soft: #fdecea;
+
+  /* ---- 字号阶梯 ----
+   *
+   * 问题背景：全站 35 处手写 `text-xl font-bold` 作页面标题，
+   * 而首页 Hero、统计数字、元信息又各用各的 —— 没有阶梯就没有视觉层次。
+   */
+  --text-hero: 2.25rem; /* 首页主标题 */
+  --text-hero--line-height: 1.15;
+  --text-hero--letter-spacing: -0.02em;
+  --text-display: 1.75rem; /* 页面主标题 */
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: -0.015em;
+  --text-stat: 1.875rem; /* 统计大数字 */
+  --text-stat--line-height: 1.1;
+  --text-title: 1.0625rem; /* 区块标题 */
+  --text-title--line-height: 1.4;
+  --text-caption: 0.75rem; /* 元信息 */
+  --text-caption--line-height: 1.5;
+
+  /* ---- 圆角阶梯 ----
+   *
+   * 之前全站几乎只有 rounded-xl，徽章和卡片圆角一样大，看起来没有主次。
+   */
+  --radius-chip: 0.5rem; /* 徽章、小标签 */
+  --radius-control: 0.75rem; /* 按钮、输入框 */
+  --radius-card: 1rem; /* 卡片 */
+  --radius-panel: 1.25rem; /* 页面主要区块 */
+
+  /* ---- 阴影阶梯 ---- */
+  --shadow-card: 0 1px 2px rgba(16, 32, 48, 0.04), 0 1px 3px rgba(16, 32, 48, 0.03);
+  --shadow-raised: 0 6px 20px rgba(16, 32, 48, 0.08), 0 2px 6px rgba(16, 32, 48, 0.04);
+  --shadow-overlay: 0 16px 40px rgba(16, 32, 48, 0.14);
+
+  /* ---- 动效 ---- */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 body {
@@ -66,4 +104,52 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* ===========================================================================
+ * 动效（视觉体系 2.0）
+ *
+ * 原则：只用 CSS，不引入 JS 动画库 —— 本项目的交互都很轻，
+ * 为一个淡入装 30KB 的运行时并不划算。
+ *
+ * 一律尊重 prefers-reduced-motion：前庭功能敏感的用户会因为位移动画不适。
+ * =========================================================================== */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 页面主内容进入：极短的位移 + 淡入，避免「突然出现」的生硬感。 */
+.animate-rise {
+  animation: rise 0.35s var(--ease-soft) both;
+}
+
+/* 列表项依次进入：用 nth-child 做错峰，不需要为每一项传 style。 */
+.stagger > * {
+  animation: rise 0.35s var(--ease-soft) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 30ms; }
+.stagger > *:nth-child(3) { animation-delay: 60ms; }
+.stagger > *:nth-child(4) { animation-delay: 90ms; }
+.stagger > *:nth-child(5) { animation-delay: 120ms; }
+.stagger > *:nth-child(6) { animation-delay: 150ms; }
+.stagger > *:nth-child(n + 7) { animation-delay: 180ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

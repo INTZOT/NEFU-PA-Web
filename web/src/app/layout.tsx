@@ -35,10 +35,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }
         />
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
+        {/*
+         * pb-24 是给移动端底部标签栏留的空间 —— 否则页面最后一行会被标签栏压住。
+         * md 以上没有标签栏，改回正常内边距。
+         */}
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 md:pb-10">
+          {children}
+        </main>
 
-        <footer className="mt-8 border-t border-line bg-surface">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-6 text-xs text-ink-subtle">
+        {/* 移动端也保留页脚：底部标签栏之外还需要一个「这是谁做的站」的落款 */}
+        <footer className="mt-6 border-t border-line bg-surface">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-8 text-xs text-ink-subtle">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-96.png" alt="" width={32} height={32} className="h-8 w-8 opacity-80" />
             <div className="space-y-0.5">

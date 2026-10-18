@@ -45,19 +45,19 @@ export default async function RoomDetailPage({
 
       <Notice ok={ok} error={error} />
 
-      <section className="rounded-xl border border-line bg-surface p-5">
+      <section className="rounded-card border border-line bg-surface shadow-card p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={
               room.status === "open"
-                ? "rounded bg-green-100 px-2 py-0.5 text-xs text-green-800"
+                ? "rounded bg-ok-soft px-2 py-0.5 text-xs text-ok"
                 : "rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted"
             }
           >
             {STATUS_LABEL[room.status] ?? room.status}
           </span>
         </div>
-        <h1 className="mt-2 text-xl font-bold">
+        <h1 className="mt-2 text-display font-bold">
           {formatRoomTime(room.startAt, room.endAt)}
         </h1>
         <p className="mt-2 text-sm text-ink-muted">
@@ -73,7 +73,7 @@ export default async function RoomDetailPage({
         ) : null}
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-4">
+      <section className="rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">参与成员</h2>
         <ul className="mt-2 space-y-1 text-sm">
           {detail.members.map((m) => (
@@ -90,20 +90,20 @@ export default async function RoomDetailPage({
         </ul>
       </section>
 
-      <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+      <section className="space-y-3 rounded-card border border-line bg-surface shadow-card p-4">
         <h2 className="font-semibold">我的操作</h2>
 
         {!active ? (
           <p className="text-sm text-ink-muted">这个房间已经结束了。</p>
         ) : isInitiator ? (
           <form action={`/api/rooms/${room.id}/cancel`} method="post">
-            <button type="submit" className="text-sm text-red-600 hover:text-red-800">
+            <button type="submit" className="text-sm text-danger hover:text-danger">
               取消房间
             </button>
           </form>
         ) : alreadyJoined ? (
           <div className="space-y-2">
-            <p className="text-sm text-green-700">你已经在房间里了。</p>
+            <p className="text-sm text-ok">你已经在房间里了。</p>
             <form action={`/api/rooms/${room.id}/withdraw`} method="post">
               <button type="submit" className="text-sm text-ink-muted hover:text-ink">
                 退出（会恢复一个空位）
@@ -111,12 +111,12 @@ export default async function RoomDetailPage({
             </form>
           </div>
         ) : myApplication?.status === "pending" ? (
-          <p className="text-sm text-amber-700">已申请，等待发起人同意。</p>
+          <p className="text-sm text-warn">已申请，等待发起人同意。</p>
         ) : room.status === "full" ? (
           <p className="text-sm text-ink-muted">房间已满。有人退出时会重新开放。</p>
         ) : (
           <form action={`/api/rooms/${room.id}/apply`} method="post">
-            <button type="submit" className="rounded bg-brand px-4 py-2 text-sm text-white">
+            <button type="submit" className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong">
               申请加入
             </button>
           </form>
@@ -124,13 +124,13 @@ export default async function RoomDetailPage({
       </section>
 
       {isInitiator && pending.length > 0 ? (
-        <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <h2 className="font-semibold text-amber-900">待处理的申请（{pending.length}）</h2>
+        <section className="space-y-3 rounded-xl border border-warn/25 bg-warn-soft p-4">
+          <h2 className="font-semibold text-warn">待处理的申请（{pending.length}）</h2>
           <ul className="space-y-2">
             {pending.map((a) => (
               <li
                 key={a.applicationId}
-                className="flex flex-wrap items-center gap-3 rounded border border-amber-200 bg-surface p-3"
+                className="flex flex-wrap items-center gap-3 rounded border border-warn/25 bg-surface p-3"
               >
                 <div className="flex-1 text-sm">
                   <MemberLink userId={a.userId} name={a.name} className="font-medium" />
@@ -162,7 +162,7 @@ export default async function RoomDetailPage({
               </li>
             ))}
           </ul>
-          <p className="text-xs text-amber-800">
+          <p className="text-xs text-warn">
             同意后若人数达上限，房间会自动锁死，不再接受申请。
           </p>
         </section>

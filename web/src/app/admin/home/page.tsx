@@ -34,7 +34,7 @@ export default async function HomeCopyAdminPage({
           // 在界面上不受约束，只有提交时才被服务端挡回来，体验很差。
           const isMultiline = s.key === "home.hero.subtitle";
           return (
-            <div key={s.key} className="rounded-xl border border-line bg-surface p-4">
+            <div key={s.key} className="rounded-card border border-line bg-surface shadow-card p-4">
               <label className="block text-sm font-medium text-ink" htmlFor={s.key}>
                 {s.label}
               </label>

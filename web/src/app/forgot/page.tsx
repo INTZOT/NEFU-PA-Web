@@ -26,7 +26,7 @@ export default async function ForgotPage({
   return (
     <div className="mx-auto max-w-md space-y-5">
       <div>
-        <h1 className="text-xl font-bold">找回密码</h1>
+        <h1 className="text-display font-bold">找回密码</h1>
         <p className="mt-1 text-sm text-ink-muted">
           填写你的 QQ 号。机器人会在<strong>社团群里 @ 你</strong>，
           你在群里回复「确认重置」后，<strong>回到本页</strong>即可设置新密码。
@@ -43,7 +43,7 @@ export default async function ForgotPage({
             required
             inputMode="numeric"
             placeholder="注册时用的那个 QQ 号"
-            className="w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+            className="w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
           />
         </label>
 

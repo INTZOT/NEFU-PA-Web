@@ -35,7 +35,7 @@ export default async function BotMessagesAdminPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold">机器人文案</h1>
+        <h1 className="text-display font-bold">机器人文案</h1>
         <p className="mt-1 text-sm text-ink-muted">
           修改 QQ 机器人私聊回复的内容。保存后<strong>立即生效，无需重启机器人</strong>。
         </p>
@@ -52,7 +52,7 @@ export default async function BotMessagesAdminPage({
 
       <form action="/api/admin/bot-messages" method="post" className="space-y-4">
         {BOT_MESSAGES.map((def) => (
-          <div key={def.key} className="rounded-xl border border-line bg-surface p-4">
+          <div key={def.key} className="rounded-card border border-line bg-surface shadow-card p-4">
             <label className="block text-sm font-medium text-ink" htmlFor={def.key}>
               {def.label}
             </label>

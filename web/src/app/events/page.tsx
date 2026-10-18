@@ -1,5 +1,6 @@
-import Link from "next/link";
-import { listPublished, isRegistrationOpen } from "@/modules/event/service";
+import { listPublished, isRegistrationOpen, EVENT_STATUS_LABEL } from "@/modules/event/service";
+import { Page, PageHeader, ListItem, Badge, EmptyState } from "@/components/ui";
+import { IconCalendar, IconClock, IconPin } from "@/components/Icons";
 
 export const metadata = { title: "社团活动" };
 
@@ -12,63 +13,70 @@ function formatTime(value: string): string {
   });
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  open: "报名中",
-  closed: "已截止",
-  finished: "已结束",
-  draft: "草稿",
-};
-
 export default async function EventsPage() {
   const events = await listPublished();
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-xl font-bold">社团活动</h1>
+    <Page>
+      <PageHeader
+        title="社团活动"
+        description="官方比赛的报名入口。名额与候补按报名先后自动处理。"
+      />
 
       {events.length === 0 ? (
-        <p className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-ink-muted">
-          暂无活动。
-        </p>
+        <EmptyState title="暂无活动" description="管理员发布活动后会出现在这里。" />
       ) : (
-        <ul className="space-y-3">
+        <ul className="stagger space-y-2">
           {events.map((e) => {
             const open = isRegistrationOpen(e);
+            const full = e.remaining <= 0;
             return (
-              <li key={e.id} className="rounded-xl border border-line bg-surface p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
-                    {e.format === "doubles" ? "双打" : "单打"}
-                  </span>
-                  <span
-                    className={
-                      open
-                        ? "rounded bg-green-100 px-2 py-0.5 text-xs text-green-800"
-                        : "rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted"
-                    }
-                  >
-                    {open ? "报名中" : (STATUS_LABEL[e.status] ?? e.status)}
-                  </span>
-                  <h2 className="font-semibold">
-                    <Link href={`/events/${e.id}`} className="hover:underline">
-                      {e.title}
-                    </Link>
-                  </h2>
-                </div>
-                <p className="mt-2 text-sm text-ink-muted">
-                  {formatTime(e.startAt)}
-                  {e.location ? ` · ${e.location}` : ""}
-                </p>
-                <p className="mt-1 text-sm text-ink-muted">
-                  名额 {e.capacity} {e.capacityUnit === "teams" ? "队" : "人"}
-                  {e.remaining > 0 ? ` · 还剩 ${e.remaining}` : " · 已满"}
-                  {e.waitlistCount > 0 ? ` · 候补 ${e.waitlistCount}` : ""}
-                </p>
+              <li key={e.id}>
+                <ListItem
+                  href={`/events/${e.id}`}
+                  icon={<IconCalendar size={18} />}
+                  accent={open ? (full ? "bg-warn" : "bg-brand") : "bg-line-strong"}
+                  title={e.title}
+                  subtitle={
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <IconClock size={14} />
+                      {formatTime(e.startAt)}
+                      {e.location ? (
+                        <>
+                          <span aria-hidden className="text-line-strong">·</span>
+                          <IconPin size={14} />
+                          {e.location}
+                        </>
+                      ) : null}
+                    </span>
+                  }
+                  meta={[
+                    {
+                      text: `名额 ${e.capacity} ${e.capacityUnit === "teams" ? "队" : "人"}`,
+                    },
+                    {
+                      text:
+                        e.remaining > 0
+                          ? `还剩 ${e.remaining}`
+                          : "已满" + (e.waitlistCount > 0 ? `（候补 ${e.waitlistCount}）` : ""),
+                    },
+                  ]}
+                  trailing={
+                    <>
+                      <Badge tone={e.format === "doubles" ? "info" : "muted"}>
+                        {e.format === "doubles" ? "双打" : "单打"}
+                      </Badge>
+                      <Badge tone={open ? (full ? "warn" : "ok") : "muted"}>
+                        {open ? (full ? "已满" : "报名中") : EVENT_STATUS_LABEL[e.status]}
+                      </Badge>
+                    </>
+                  }
+                />
               </li>
             );
           })}
         </ul>
       )}
-    </div>
+    </Page>
   );
 }

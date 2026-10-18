@@ -23,7 +23,7 @@ export default async function ClubAdminPage({
         <Link href="/admin" className="text-sm text-ink-muted hover:text-ink">
           ← 管理后台
         </Link>
-        <h1 className="mt-1 text-xl font-bold">社团介绍</h1>
+        <h1 className="mt-1 text-display font-bold">社团介绍</h1>
         <p className="mt-1 text-sm text-ink-muted">
           这四块内容会展示在
           <Link href="/club" className="mx-1 text-brand hover:underline">
@@ -41,7 +41,7 @@ export default async function ClubAdminPage({
             key={s.slug}
             action={`/api/admin/club/${s.slug}`}
             method="post"
-            className="rounded-xl border border-line bg-surface p-4"
+            className="rounded-card border border-line bg-surface shadow-card p-4"
           >
             <label className="block font-semibold" htmlFor={s.slug}>
               {s.title}
@@ -52,12 +52,12 @@ export default async function ClubAdminPage({
               rows={6}
               defaultValue={s.content}
               placeholder={`填写${s.title}…（换行会原样保留）`}
-              className="mt-2 w-full rounded border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand"
+              className="mt-2 w-full rounded-control border border-line-strong px-3 py-2 text-sm outline-none focus:border-brand"
             />
             <div className="mt-2 flex items-center gap-3">
               <button
                 type="submit"
-                className="rounded bg-brand px-4 py-2 text-sm text-white"
+                className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong"
               >
                 保存{s.title}
               </button>

@@ -18,10 +18,10 @@ export default async function NewRoomPage({
       <Link href="/rooms" className="text-sm text-ink-muted hover:text-ink">
         ← 约球大厅
       </Link>
-      <h1 className="text-xl font-bold">发起约球</h1>
+      <h1 className="text-display font-bold">发起约球</h1>
       <Notice error={error} />
 
-      <div className="rounded-xl border border-line bg-surface p-4">
+      <div className="rounded-card border border-line bg-surface shadow-card p-4">
         <form action="/api/rooms" method="post" className="space-y-4">
           {/*
            * 时间用真实日期时间选择，不再是自由文本。
@@ -39,7 +39,7 @@ export default async function NewRoomPage({
                 name="startAt"
                 type="datetime-local"
                 required
-                className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+                className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
               />
             </div>
 
@@ -51,7 +51,7 @@ export default async function NewRoomPage({
                 id="endAt"
                 name="endAt"
                 type="datetime-local"
-                className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+                className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
               />
             </div>
           </div>
@@ -71,7 +71,7 @@ export default async function NewRoomPage({
               max={20}
               defaultValue={4}
               required
-              className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+              className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
             />
           </div>
 
@@ -85,7 +85,7 @@ export default async function NewRoomPage({
               rows={3}
               maxLength={200}
               placeholder="场地、水平要求、自带球拍等，都写在这里"
-              className="mt-1 w-full rounded border border-line-strong px-3 py-2 outline-none focus:border-brand"
+              className="mt-1 w-full rounded-control border border-line-strong px-3 py-2 outline-none focus:border-brand"
             />
             <p className="mt-1 text-xs text-ink-muted">
               项目刻意不设场地与水平字段，统一写在备注里（R-55）。
@@ -93,7 +93,7 @@ export default async function NewRoomPage({
           </div>
 
           <div className="flex items-center gap-3 pt-2">
-            <button type="submit" className="rounded bg-brand px-4 py-2 text-sm text-white">
+            <button type="submit" className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong">
               发布
             </button>
             <Link href="/rooms" className="text-sm text-ink-muted hover:text-ink">

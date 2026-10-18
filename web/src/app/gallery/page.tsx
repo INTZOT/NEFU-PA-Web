@@ -20,7 +20,7 @@ export default async function GalleryPage() {
           {photos.map((p) => (
             <figure
               key={p.id}
-              className="overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(16,32,48,0.04)]"
+              className="overflow-hidden rounded-card border border-line bg-surface shadow-card shadow-[0_1px_2px_rgba(16,32,48,0.04)]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

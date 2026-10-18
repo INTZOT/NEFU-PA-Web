@@ -148,7 +148,7 @@ function SingleMatchForm({
     <form
       action={action}
       method="post"
-      className="space-y-3 rounded-xl border border-line bg-surface p-4"
+      className="space-y-3 rounded-card border border-line bg-surface shadow-card p-4"
     >
       {/* 幂等键：重复提交时服务端据此拒绝，避免重复结算 */}
       <input type="hidden" name="nonce" value={randomUUID()} />
@@ -184,7 +184,7 @@ function SingleMatchForm({
       </div>
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
-        <button type="submit" className="rounded bg-brand px-4 py-2 text-sm text-white">
+        <button type="submit" className="rounded-control bg-brand px-4 py-2 text-sm text-white transition hover:bg-brand-strong">
           录入并结算
         </button>
         <label className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
@@ -249,7 +249,7 @@ function RoundRobin({
           return (
             <li
               key={`${pair.a.userId}-${pair.b.userId}`}
-              className="rounded-xl border border-line bg-surface p-3"
+              className="rounded-card border border-line bg-surface shadow-card p-3"
             >
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 <span className="w-12 shrink-0 text-xs text-ink-subtle">第 {i + 1} 场</span>
@@ -290,7 +290,7 @@ function RoundRobin({
 function MatchList({ matches }: { matches: MatchSummary[] }) {
   if (matches.length === 0) {
     return (
-      <p className="rounded-xl border border-line bg-surface p-4 text-sm text-ink-muted">
+      <p className="rounded-card border border-line bg-surface shadow-card p-4 text-sm text-ink-muted">
         还没有录入任何比赛结果。
       </p>
     );
@@ -298,7 +298,7 @@ function MatchList({ matches }: { matches: MatchSummary[] }) {
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-semibold">已录入（{matches.length} 场）</h3>
-      <ul className="space-y-1 rounded-xl border border-line bg-surface p-3 text-sm">
+      <ul className="space-y-1 rounded-card border border-line bg-surface shadow-card p-3 text-sm">
         {matches.map((m, i) => (
           <li key={m.id} className="flex flex-wrap items-center gap-2">
             <span className="w-6 shrink-0 text-xs text-ink-subtle">{i + 1}.</span>

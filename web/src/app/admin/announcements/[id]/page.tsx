@@ -32,10 +32,10 @@ export default async function EditAnnouncementPage({
         ← 公告列表
       </Link>
 
-      <h1 className="text-xl font-bold">编辑公告</h1>
+      <h1 className="text-display font-bold">编辑公告</h1>
       <Notice ok={ok} error={error} />
 
-      <div className="rounded-xl border border-line bg-surface p-4">
+      <div className="rounded-card border border-line bg-surface shadow-card p-4">
         <AnnouncementForm
           action={`/api/admin/announcements/${announcement.id}`}
           announcement={announcement}
@@ -46,7 +46,7 @@ export default async function EditAnnouncementPage({
       <form action={`/api/admin/announcements/${announcement.id}/delete`} method="post">
         <button
           type="submit"
-          className="text-sm text-red-600 hover:text-red-800"
+          className="text-sm text-danger hover:text-danger"
         >
           删除这条公告
         </button>

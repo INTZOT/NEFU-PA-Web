@@ -91,7 +91,7 @@ export function ConfirmWaiter({
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
+    <div className="flex items-center gap-3 rounded-card border border-line bg-surface shadow-card p-4 text-sm">
       <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
       <span className="text-ink-muted">等待你在群里确认…（本页会自动跳转）</span>
     </div>

@@ -2,10 +2,12 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
 import { listPublished } from "@/modules/announcement/service";
 import { listPublished as listEvents } from "@/modules/event/service";
-import { Badge, ButtonLink, Card } from "@/components/ui";
+import { Badge, ButtonLink, Card, ListItem, Section, Stat } from "@/components/ui";
 import { listFeatured } from "@/modules/photo/service";
 import { getValue } from "@/modules/setting/service";
 import { HeroCarousel } from "@/components/HeroCarousel";
+import { queryOne } from "@/lib/db";
+import { IconCalendar, IconChevronRight, IconClock, IconPin } from "@/components/Icons";
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("zh-CN", {
@@ -30,36 +32,53 @@ export default async function HomePage() {
     getValue("home.group.qq"),
   ]);
 
+  // 首页的「体量」数据。
+  //
+  // 特意放在 Hero 下面：一个只有三五个人的站点和一个有几十人的站点，
+  // 给人的信任感完全不同，而这也是访客最先想知道的。
+  const counts = await queryOne<{ members: string; events: string; photos: string }>(
+    `SELECT
+       (SELECT count(*) FROM users)::text AS members,
+       (SELECT count(*) FROM events WHERE status <> 'draft')::text AS events,
+       (SELECT count(*) FROM photos)::text AS photos`,
+  );
+
   const upcoming = events
     .filter((e) => new Date(e.startAt).getTime() > Date.now())
     .slice(0, 3);
 
   return (
-    <div className="space-y-6">
+    <div className="animate-rise space-y-6">
       {/* ---- Hero ---- */}
-      <section className="relative overflow-hidden rounded-2xl bg-brand">
+      <section className="relative overflow-hidden rounded-panel bg-brand shadow-raised">
         {/* 背景：精选照片轮播（无精选照片时退回纯品牌蓝） */}
         <HeroCarousel filenames={photos.map((p) => p.filename)} />
 
-        {/* 内容放在毛玻璃卡片里：这是压在照片上的文字能看清的关键保障 */}
-        {/* 毛玻璃卡片：半透明白 + 模糊背景 + 亮边框，让它明确浮在照片之上 */}
-        {/* text-white：卡片里全部用白字。原有的 text-white 在改造中丢失过，导致标题变深色、
-            压在照片上不易读。照片上的文字用白字是最稳的选择。 */}
-        <div className="relative m-4 flex min-h-[19rem] items-center rounded-2xl border border-white/30 bg-white/15 p-6 text-white shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-lg sm:m-6 sm:min-h-[21rem] sm:p-8">
-          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-          <img
-            src="/logo-192.png"
-            alt="东北林业大学匹克球协会 logo"
-            width={112}
-            height={112}
-            className="h-24 w-24 shrink-0 drop-shadow-lg sm:h-28 sm:w-28"
-          />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{heroTitle}</h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed whitespace-pre-wrap text-white/90 sm:text-base">
-              {heroSubtitle}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+        {/*
+         * 深色渐变叠加。
+         *
+         * 之前只靠一张毛玻璃卡片保证可读性 —— 那在浅色照片上仍然吃力。
+         * 叠一层由深到浅的渐变，白字在任何照片上都有足够对比度，
+         * 而且视觉上比整块毛玻璃更透气。
+         */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-br from-black/50 via-black/25 to-black/5"
+        />
+
+        <div className="relative flex min-h-[19rem] flex-col justify-end p-6 text-white sm:min-h-[23rem] sm:p-10">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/25 backdrop-blur">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
+            东北林业大学 · 匹克球协会
+          </span>
+
+          <h1 className="mt-4 max-w-2xl text-hero font-bold text-white drop-shadow-sm">
+            {heroTitle}
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed whitespace-pre-wrap text-white/85 sm:text-base">
+            {heroSubtitle}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
               {user ? (
                 <>
                   <ButtonLink href="/rooms" className="!bg-surface !text-brand hover:!bg-surface/90">
@@ -88,10 +107,32 @@ export default async function HomePage() {
                   </ButtonLink>
                 </>
               )}
-            </div>
-          </div>
           </div>
         </div>
+      </section>
+
+      {/* ---- 体量数据 ---- */}
+      <section className="grid grid-cols-3 gap-3 sm:gap-4">
+        {[
+          { label: "社团成员", value: counts?.members ?? "—", unit: "人" },
+          { label: "官方活动", value: counts?.events ?? "—", unit: "场" },
+          { label: "社团照片", value: counts?.photos ?? "—", unit: "张" },
+        ].map((s) => (
+          <div
+            key={s.label}
+            className="rounded-card border border-line bg-surface p-4 shadow-card"
+          >
+            <Stat
+              label={s.label}
+              value={
+                <span>
+                  {s.value}
+                  <span className="ml-0.5 text-sm font-normal text-ink-subtle">{s.unit}</span>
+                </span>
+              }
+            />
+          </div>
+        ))}
       </section>
 
       {/* ---- 未登录时的加入说明 ---- */}
@@ -103,9 +144,8 @@ export default async function HomePage() {
        * 现在改为「群里 @ 确认」，且**全程不需要私聊**。
        */}
       {!user ? (
-        <Card className="p-5">
-          <h2 className="font-semibold text-ink">怎么加入？</h2>
-          <ol className="mt-3 space-y-2 text-sm text-ink-muted">
+        <Section title="怎么加入？" description="三步，全程不需要私聊机器人。">
+          <ol className="space-y-3 text-sm text-ink-muted">
             {[
               groupQq
                 ? `加入社团 QQ 群（群号 ${groupQq}）。已经在群里就跳过这步。`
@@ -121,14 +161,14 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
-        </Card>
+        </Section>
       ) : null}
 
       {/* ---- 精选照片（D-31：管理员在后台勾选「首页精选」）---- */}
       {photos.length > 0 ? (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-ink">社团风采</h2>
+            <h2 className="text-title font-semibold text-ink">社团风采</h2>
             <Link href="/gallery" className="text-sm text-brand transition hover:underline">
               全部照片 →
             </Link>
@@ -138,14 +178,14 @@ export default async function HomePage() {
               <Link
                 key={p.id}
                 href="/gallery"
-                className="group overflow-hidden rounded-xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-brand hover:shadow-[0_6px_16px_rgba(0,116,203,0.12)]"
+                className="group overflow-hidden rounded-control border border-line bg-surface transition duration-200 ease-soft hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-raised"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/api/photos/${p.filename}`}
                   alt={p.caption ?? "社团照片"}
                   loading="lazy"
-                  className="aspect-[4/3] w-full bg-surface-muted object-cover"
+                  className="aspect-[4/3] w-full bg-surface-muted object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
                 {p.caption ? (
                   <p className="truncate px-2.5 py-2 text-xs text-ink-muted">{p.caption}</p>
@@ -158,70 +198,91 @@ export default async function HomePage() {
 
       {/* ---- 最新公告 ---- */}
       {announcements.length > 0 ? (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-ink">最新公告</h2>
-            <Link href="/announcements" className="text-sm text-brand transition hover:underline">
-              全部公告 →
+        <Section
+          title="最新公告"
+          action={
+            <Link href="/announcements" className="inline-flex items-center gap-0.5 text-sm text-brand transition hover:opacity-75">
+              全部
+              <IconChevronRight size={16} />
             </Link>
-          </div>
-          <div className="space-y-3">
+          }
+          padded={false}
+        >
+          <ul className="stagger divide-y divide-line">
             {announcements.map((a) => (
-              <Card key={a.id} className="p-5">
+              <li key={a.id} className="px-4 py-3.5">
                 <div className="flex flex-wrap items-center gap-2">
                   {a.isPinned ? <Badge tone="accent">置顶</Badge> : null}
                   {a.category ? <Badge tone="info">{a.category}</Badge> : null}
-                  <h3 className="font-medium text-ink">
-                    <Link href={`/announcements/${a.id}`} className="transition hover:text-brand">
-                      {a.title}
-                    </Link>
-                  </h3>
+                  <Link
+                    href={`/announcements/${a.id}`}
+                    className="font-semibold text-ink transition hover:text-brand"
+                  >
+                    {a.title}
+                  </Link>
                 </div>
-                <p className="mt-2 line-clamp-3 text-sm leading-relaxed whitespace-pre-wrap text-ink-muted">
+                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed whitespace-pre-wrap text-ink-muted">
                   {a.content}
                 </p>
-                <p className="mt-2 text-xs text-ink-subtle">{formatDate(a.publishedAt)}</p>
-              </Card>
+                <p className="mt-1.5 text-caption text-ink-subtle">
+                  {formatDate(a.publishedAt)}
+                </p>
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </Section>
       ) : null}
 
       {/* ---- 近期活动 ---- */}
       {upcoming.length > 0 ? (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-ink">近期活动</h2>
-            <Link href="/events" className="text-sm text-brand transition hover:underline">
-              全部活动 →
+        <Section
+          title="近期活动"
+          action={
+            <Link href="/events" className="inline-flex items-center gap-0.5 text-sm text-brand transition hover:opacity-75">
+              全部
+              <IconChevronRight size={16} />
             </Link>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          }
+          padded={false}
+        >
+          <ul className="stagger space-y-2 p-3">
             {upcoming.map((e) => (
-              <Card key={e.id} className="p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={e.format === "doubles" ? "info" : "muted"}>
-                    {e.format === "doubles" ? "双打" : "单打"}
-                  </Badge>
-                  {e.remaining > 0 ? (
-                    <Badge tone="ok">还剩 {e.remaining}</Badge>
-                  ) : (
-                    <Badge tone="warn">已满</Badge>
-                  )}
-                </div>
-                <h3 className="mt-2 font-medium text-ink">
-                  <Link href={`/events/${e.id}`} className="transition hover:text-brand">
-                    {e.title}
-                  </Link>
-                </h3>
-                <p className="mt-1 text-sm text-ink-muted">
-                  {formatDate(e.startAt)}
-                  {e.location ? ` · ${e.location}` : ""}
-                </p>
-              </Card>
+              <li key={e.id}>
+                <ListItem
+                  href={`/events/${e.id}`}
+                  icon={<IconCalendar size={18} />}
+                  accent={e.remaining > 0 ? "bg-brand" : "bg-warn"}
+                  title={e.title}
+                  subtitle={
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <IconClock size={14} />
+                      {formatDate(e.startAt)}
+                      {e.location ? (
+                        <>
+                          <span aria-hidden className="text-line-strong">·</span>
+                          <IconPin size={14} />
+                          {e.location}
+                        </>
+                      ) : null}
+                    </span>
+                  }
+                  trailing={
+                    <>
+                      <Badge tone={e.format === "doubles" ? "info" : "muted"}>
+                        {e.format === "doubles" ? "双打" : "单打"}
+                      </Badge>
+                      {e.remaining > 0 ? (
+                        <Badge tone="ok">还剩 {e.remaining}</Badge>
+                      ) : (
+                        <Badge tone="warn">已满</Badge>
+                      )}
+                    </>
+                  }
+                />
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </Section>
       ) : null}
     </div>
   );

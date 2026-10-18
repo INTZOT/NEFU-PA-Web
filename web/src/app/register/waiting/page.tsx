@@ -21,7 +21,7 @@ export default async function RegisterWaitingPage({
   return (
     <div className="mx-auto max-w-md space-y-5">
       <div>
-        <h1 className="text-xl font-bold">最后一步：到群里确认</h1>
+        <h1 className="text-display font-bold">最后一步：到群里确认</h1>
         <p className="mt-1 text-sm text-ink-muted">
           机器人已经在社团群里 @ 了你。
           <strong>请到群里回复「确认注册」</strong>，注册就会完成。
