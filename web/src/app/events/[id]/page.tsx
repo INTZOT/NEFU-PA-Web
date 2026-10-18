@@ -1,8 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
-import { getById, isRegistrationOpen, canCancel, CANCEL_HOURS_BEFORE } from "@/modules/event/service";
+import {
+  getById,
+  isRegistrationOpen,
+  canCancel,
+  CANCEL_HOURS_BEFORE,
+  EVENT_STATUS_LABEL,
+} from "@/modules/event/service";
 import { getPartner } from "@/modules/event/pairing";
+import { listEventMatches } from "@/modules/rating/service";
 import { queryOne } from "@/lib/db";
 import { Notice } from "@/components/Notice";
 import { MemberLink } from "@/components/MemberLink";
@@ -49,6 +56,12 @@ export default async function EventDetailPage({
   const partner =
     user && event.format === "doubles" ? await getPartner(id, user.id) : null;
 
+  // 已结算的比赛结果（D-47）。
+  //
+  // 之前成员在这个页面上只能看到「报名」相关信息，看不到任何比赛结果 ——
+  // 于是积分涨了也不知道为什么。让结果可见是让积分可解释的前提。
+  const matches = await listEventMatches(id);
+
   return (
     <div className="space-y-5">
       <Link href="/events" className="text-sm text-ink-muted hover:text-ink">
@@ -61,6 +74,10 @@ export default async function EventDetailPage({
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
             {event.format === "doubles" ? "双打" : "单打"}
+            {event.mode === "round_robin" ? " · 循环赛" : ""}
+          </span>
+          <span className="rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
+            {EVENT_STATUS_LABEL[event.status] ?? event.status}
           </span>
         </div>
 
@@ -95,6 +112,30 @@ export default async function EventDetailPage({
           </p>
         ) : null}
       </article>
+
+      {matches.length > 0 ? (
+        <section className="space-y-2">
+          <h2 className="font-semibold">比赛结果</h2>
+          <ul className="space-y-1 rounded-xl border border-line bg-surface p-3 text-sm">
+            {matches.map((m, i) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-2">
+                <span className="w-6 shrink-0 text-xs text-ink-subtle">{i + 1}.</span>
+                <span className={m.winner === "a" ? "font-semibold" : ""}>
+                  {m.sideA.map((p) => p.name).join(" / ")}
+                </span>
+                <span className="text-ink-subtle">
+                  {m.scoreA !== null && m.scoreB !== null
+                    ? `${m.scoreA} : ${m.scoreB}`
+                    : "胜"}
+                </span>
+                <span className={m.winner === "b" ? "font-semibold" : ""}>
+                  {m.sideB.map((p) => p.name).join(" / ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="rounded-xl border border-line bg-surface p-4">
         {!user ? (

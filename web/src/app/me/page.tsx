@@ -6,6 +6,7 @@ import { listPendingForUser } from "@/modules/event/pairing";
 import { listMine as listMyEvents } from "@/modules/event/service";
 import { formatRoomTime, listMine as listMyRooms } from "@/modules/room/service";
 import { getActiveSeason, getMyRank, getHidden } from "@/modules/rating/leaderboard";
+import { listMyMatches } from "@/modules/rating/service";
 import { BIO_MAX } from "@/modules/profile/service";
 import { Notice } from "@/components/Notice";
 import { SelfRatingSlider } from "@/components/SelfRatingSlider";
@@ -78,6 +79,12 @@ export default async function MePage({
         [season.id],
       )
     : null;
+
+  // 我的比赛明细（D-47）。
+  //
+  // 之前这里只有「812 分 / 3 胜 1 负」几个数字，成员完全不知道分数是怎么变的。
+  // 列出每场的对手、比分与涨跌，积分才变得可解释 —— 也可核对。
+  const myMatches = await listMyMatches(user.id, 10);
 
   const matches = rating ? rating.wins + rating.losses : 0;
   const winRate = matches > 0 && rating ? Math.round((rating.wins / matches) * 100) : null;
@@ -334,6 +341,49 @@ export default async function MePage({
             </div>
           </div>
         ) : null}
+      </section>
+
+      {/* ---- 我的比赛（D-47）---- */}
+      <section className="rounded-xl border border-line bg-surface p-4">
+        <h2 className="font-semibold">我的比赛</h2>
+        {myMatches.length === 0 ? (
+          <p className="mt-2 text-sm text-ink-muted">
+            还没有比赛记录。管理员在活动页录入成绩后，这里会显示每场的对手、比分与积分变化。
+          </p>
+        ) : (
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {myMatches.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className={m.won ? "text-ok" : "text-ink-muted"}>
+                  {m.won ? "胜" : "负"}
+                </span>
+                <span className="text-ink-muted">vs</span>
+                <span className="text-ink">{m.opponents.join(" / ")}</span>
+                {m.teammates.length > 0 ? (
+                  <span className="text-xs text-ink-subtle">
+                    （搭档 {m.teammates.join(" / ")}）
+                  </span>
+                ) : null}
+                {m.myScore !== null && m.theirScore !== null ? (
+                  <span className="tabular-nums text-ink-muted">
+                    {m.myScore} : {m.theirScore}
+                  </span>
+                ) : null}
+                <span
+                  className={
+                    m.delta >= 0
+                      ? "tabular-nums text-ok"
+                      : "tabular-nums text-red-600"
+                  }
+                >
+                  {m.delta >= 0 ? "+" : ""}
+                  {m.delta}
+                </span>
+                <span className="text-xs text-ink-subtle">{m.eventTitle}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* ---- 个人自评分 ---- */}

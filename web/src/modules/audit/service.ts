@@ -19,6 +19,8 @@ export type AuditAction =
   | "club.update"
   | "event.create"
   | "event.update"
+  | "event.status"
+  | "event.delete"
   | "event.checkin"
   | "rating.settle"
   | "rating.revoke"
@@ -98,6 +100,8 @@ export const ACTION_LABEL: Record<AuditAction, string> = {
   "club.update": "修改社团介绍",
   "event.create": "发布活动",
   "event.update": "修改活动",
+  "event.status": "切换活动状态",
+  "event.delete": "删除活动",
   "event.checkin": "活动签到",
   "rating.settle": "录入比赛结果",
   "rating.revoke": "撤销比赛结算",

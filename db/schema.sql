@@ -118,11 +118,14 @@ CREATE TABLE IF NOT EXISTS events (
   capacity_unit         text        NOT NULL,
   registration_deadline timestamptz,
   status                text        NOT NULL DEFAULT 'draft',
+  -- 活动模式（D-47）：单场 / 循环赛。循环赛按签到名单自动排对阵。
+  mode                  text        NOT NULL DEFAULT 'single',
   created_by            uuid        REFERENCES users(id) ON DELETE SET NULL,
   created_at            timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT events_format_chk   CHECK (format IN ('singles','doubles')),
   CONSTRAINT events_unit_chk     CHECK (capacity_unit IN ('people','teams')),
   CONSTRAINT events_status_chk   CHECK (status IN ('draft','open','closed','finished')),
+  CONSTRAINT events_mode_chk     CHECK (mode IN ('single','round_robin')),
   CONSTRAINT events_capacity_chk CHECK (capacity > 0),
   -- 名额单位由赛制决定：单打按人、双打按队（R-101）
   CONSTRAINT events_unit_match  CHECK (
@@ -176,6 +179,11 @@ CREATE TABLE IF NOT EXISTS match_results (
   rating_applied boolean     NOT NULL DEFAULT false,
   k_factor_used  integer     NOT NULL,
   recorded_by    uuid        REFERENCES users(id) ON DELETE SET NULL,
+  -- 比分（D-47，可空）。ELO 仍只按胜负结算，比分用于展示。
+  score_a        integer,
+  score_b        integer,
+  -- 幂等键（D-47）：录入表单每次渲染生成，重复提交撞唯一索引即拒绝。
+  settle_nonce   text,
   created_at     timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT match_results_format CHECK (format IN ('singles','doubles')),
   CONSTRAINT match_results_winner CHECK (winner IN ('a','b'))
@@ -189,10 +197,14 @@ CREATE TABLE IF NOT EXISTS match_participants (
   match_result_id uuid    NOT NULL REFERENCES match_results(id) ON DELETE CASCADE,
   user_id         uuid    NOT NULL REFERENCES users(id)         ON DELETE CASCADE,
   side            text    NOT NULL,
+  -- 非报名成员（现场临时来打的人，D-47）
+  is_guest        boolean NOT NULL DEFAULT false,
   CONSTRAINT match_participants_side  CHECK (side IN ('a','b')),
   CONSTRAINT match_participants_uniq  UNIQUE (match_result_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS match_participants_user_idx ON match_participants(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS match_results_settle_nonce_key
+  ON match_results (settle_nonce) WHERE settle_nonce IS NOT NULL;
 
 -- ---------- 14. 积分流水 ----------
 CREATE TABLE IF NOT EXISTS rating_ticks (

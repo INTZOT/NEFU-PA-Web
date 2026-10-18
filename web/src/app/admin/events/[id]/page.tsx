@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
 import { canEnterAdmin } from "@/lib/roles";
-import { getById } from "@/modules/event/service";
+import { getById, EVENT_STATUS_LABEL } from "@/modules/event/service";
 import { listRoster } from "@/modules/event/attendance";
+import { listEventMatches } from "@/modules/rating/service";
+import { EventResults } from "@/components/EventResults";
 import { Notice } from "@/components/Notice";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -40,10 +42,31 @@ export default async function EventAdminDetailPage({
   const event = await getById(id);
   if (!event) notFound();
 
-  const roster = await listRoster(id);
+  const [roster, matches] = await Promise.all([listRoster(id), listEventMatches(id)]);
   const registered = roster.filter((r) => r.status === "registered" || r.status === "absent");
   const waitlisted = roster.filter((r) => r.status === "waitlisted");
   const checkedIn = roster.filter((r) => r.checkedInAt).length;
+
+  // 可参与结算的人 = 已报名且未缺席。
+  //
+  // 刻意**不要求先签到**：签到是现场核对手段，不该成为录成绩的前置条件。
+  // 缺席（absent）要排除 —— 人没来，不该出现在比赛里。
+  const players = roster
+    .filter((r) => r.status === "registered")
+    .map((r) => ({ userId: r.userId, name: r.name }));
+
+  // 状态流转按钮：只显示当前状态允许的目标（与 service 的 STATUS_TRANSITIONS 对应）。
+  const transitions: { status: "open" | "closed" | "finished"; label: string }[] = [];
+  if (event.status === "draft") transitions.push({ status: "open", label: "发布（开放报名）" });
+  if (event.status === "open") {
+    transitions.push({ status: "closed", label: "关闭报名" });
+    transitions.push({ status: "finished", label: "结束活动" });
+  }
+  if (event.status === "closed") {
+    transitions.push({ status: "open", label: "重新开放报名" });
+    transitions.push({ status: "finished", label: "结束活动" });
+  }
+  if (event.status === "finished") transitions.push({ status: "closed", label: "撤回结束" });
 
   return (
     <div className="space-y-5">
@@ -52,10 +75,24 @@ export default async function EventAdminDetailPage({
       </Link>
 
       <div>
-        <h1 className="text-xl font-bold">{event.title}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-xl font-bold">{event.title}</h1>
+          {event.status === "finished" ? null : (
+            <Link
+              href={`/admin/events/${id}/edit`}
+              className="rounded border border-line-strong px-3 py-1.5 text-sm text-ink-muted hover:text-ink"
+            >
+              修改
+            </Link>
+          )}
+        </div>
         <p className="mt-1 text-sm text-ink-muted">
-          {event.format === "doubles" ? "双打" : "单打"} · {formatTime(event.startAt)}
+          {event.format === "doubles" ? "双打" : "单打"}
+          {event.mode === "round_robin" ? " · 循环赛" : ""} · {formatTime(event.startAt)}
           {event.location ? ` · ${event.location}` : ""}
+          <span className="ml-2 rounded bg-surface-muted px-2 py-0.5 text-xs text-ink-muted">
+            {EVENT_STATUS_LABEL[event.status] ?? event.status}
+          </span>
         </p>
         <p className="mt-1 text-sm text-ink-muted">
           名额 {event.occupied}/{event.capacity}{" "}
@@ -66,6 +103,28 @@ export default async function EventAdminDetailPage({
       </div>
 
       <Notice ok={ok} error={error} />
+
+      {/* 状态流转（D-47）：此前活动一旦创建就永远停在「报名中」，不能关闭也不能结束 */}
+      {transitions.length > 0 ? (
+        <section className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3">
+          <span className="text-sm text-ink-muted">活动状态：</span>
+          {transitions.map((t) => (
+            <form key={t.status} action={`/api/admin/events/${id}/status`} method="post">
+              <input type="hidden" name="status" value={t.status} />
+              <button
+                type="submit"
+                className={
+                  t.status === "finished"
+                    ? "rounded bg-brand px-3 py-1.5 text-sm text-white"
+                    : "rounded border border-line-strong px-3 py-1.5 text-sm text-ink-muted hover:text-ink"
+                }
+              >
+                {t.label}
+              </button>
+            </form>
+          ))}
+        </section>
+      ) : null}
 
       <section className="space-y-2">
         <h2 className="font-semibold">报名名单</h2>
@@ -136,6 +195,8 @@ export default async function EventAdminDetailPage({
           </form>
         ) : null}
       </section>
+
+      <EventResults event={event} players={players} matches={matches} />
 
       {waitlisted.length > 0 ? (
         <section className="space-y-2">

@@ -17,6 +17,7 @@ import { record as notify } from "@/modules/notification/service";
 
 export type EventFormat = "singles" | "doubles";
 export type EventStatus = "draft" | "open" | "closed" | "finished";
+export type EventMode = "single" | "round_robin";
 export type RegistrationStatus = "registered" | "waitlisted" | "cancelled" | "absent";
 
 export interface Event {
@@ -31,6 +32,16 @@ export interface Event {
   capacityUnit: "people" | "teams";
   registrationDeadline: string | null;
   status: EventStatus;
+  /**
+   * 活动模式（D-47）。
+   *
+   *   single      单场：管理员手工选两边人
+   *   round_robin 循环赛：按签到名单自动排出所有对阵，逐行填分
+   *
+   * 循环赛是「四个人打一下午」的典型场景：6 场对阵若靠手工建，
+   * 足以让人放弃录入 —— 这正是 match_results 长期为空的原因之一。
+   */
+  mode: EventMode;
 }
 
 interface EventRow {
@@ -45,6 +56,7 @@ interface EventRow {
   capacity_unit: "people" | "teams";
   registration_deadline: string | null;
   status: EventStatus;
+  mode: EventMode;
 }
 
 function toEvent(r: EventRow): Event {
@@ -60,12 +72,13 @@ function toEvent(r: EventRow): Event {
     capacityUnit: r.capacity_unit,
     registrationDeadline: r.registration_deadline,
     status: r.status,
+    mode: r.mode,
   };
 }
 
 const EVENT_COLUMNS = `
   id, title, description, start_at, end_at, location,
-  format, capacity, capacity_unit, registration_deadline, status
+  format, capacity, capacity_unit, registration_deadline, status, mode
 `;
 
 // ---------------------------------------------------------------------------
@@ -170,6 +183,8 @@ export interface EventInput {
   capacity: number;
   registrationDeadline: Date | null;
   status: "draft" | "open";
+  /** 活动模式（D-47）。默认 single。 */
+  mode?: EventMode;
 }
 
 export type ParseEventResult =
@@ -193,6 +208,7 @@ export function parseEventInput(form: {
   capacity: string;
   registrationDeadline: string;
   status: string;
+  mode?: string;
 }): ParseEventResult {
   const title = form.title.trim();
   if (!title) return { ok: false, error: "标题不能为空" };
@@ -221,6 +237,14 @@ export function parseEventInput(form: {
 
   const status = form.status === "open" ? "open" : "draft";
 
+  // 活动模式（D-47）。缺省为单场 —— 老表单没有这个字段也能工作。
+  const mode: EventMode = form.mode === "round_robin" ? "round_robin" : "single";
+  if (mode === "round_robin" && form.format === "doubles") {
+    // 循环赛目前只实现单打：双打的轮转配对规则（固定搭档 / 轮换搭档）
+    // 有歧义，强行实现容易做出「界面能用但规则说不清」的东西。
+    return { ok: false, error: "循环赛目前只支持单打" };
+  }
+
   return {
     ok: true,
     value: {
@@ -232,6 +256,7 @@ export function parseEventInput(form: {
       capacity,
       registrationDeadline,
       status,
+      mode,
     },
   };
 }
@@ -243,8 +268,8 @@ export async function createEvent(input: EventInput, createdBy: string): Promise
   const row = await queryOne<{ id: string }>(
     `INSERT INTO events
        (title, description, start_at, location, format, capacity, capacity_unit,
-        registration_deadline, status, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        registration_deadline, status, created_by, mode)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
      RETURNING id`,
     [
       input.title,
@@ -257,10 +282,151 @@ export async function createEvent(input: EventInput, createdBy: string): Promise
       input.registrationDeadline,
       input.status,
       createdBy,
+      input.mode ?? "single",
     ],
   );
   if (!row) throw new Error("创建活动失败");
   return row.id;
+}
+
+// ---------------------------------------------------------------------------
+// 活动生命周期（D-47）
+// ---------------------------------------------------------------------------
+//
+// 此前**完全没有 UPDATE events** —— 活动一旦创建就永远停在 open：
+//   既不能关闭报名，也不能标记结束，只能无限堆积在列表里。
+//   而 isRegistrationOpen 只认 status === 'open'，所以「报名截止」
+//   实际只靠 registration_deadline 一个字段撑着（为空时永远可报名）。
+//
+// 现在补上状态流转。合法迁移：
+//   draft    → open            发布
+//   open     → closed          关闭报名（还没打完）
+//   closed   → open            重新开放（发现还要补人）
+//   open     → finished        直接结束（临时约的球，跳过关闭）
+//   closed   → finished        结束活动 → 进入「录成绩」阶段
+//   finished → closed          撤回结束（录错了要改）
+//
+// **任意 → draft 不允许**：发布出去的活动不该悄悄退回草稿。
+
+export type EventActionResult = { ok: true } | { ok: false; error: string };
+
+/** 允许的状态迁移。键是当前状态，值是可达状态。 */
+const STATUS_TRANSITIONS: Record<EventStatus, EventStatus[]> = {
+  draft: ["open"],
+  open: ["closed", "finished"],
+  closed: ["open", "finished"],
+  finished: ["closed"],
+};
+
+export const EVENT_STATUS_LABEL: Record<EventStatus, string> = {
+  draft: "草稿",
+  open: "报名中",
+  closed: "已截止",
+  finished: "已结束",
+};
+
+/** 状态流转。带行锁，避免两个管理员同时点出非法中间态。 */
+export async function setEventStatus(
+  eventId: string,
+  next: EventStatus,
+): Promise<EventActionResult> {
+  return withTransaction(async (client) => {
+    const row = await client.query<{ status: EventStatus }>(
+      "SELECT status FROM events WHERE id = $1 FOR UPDATE",
+      [eventId],
+    );
+    const current = row.rows[0]?.status;
+    if (!current) return { ok: false as const, error: "活动不存在" };
+    if (current === next) return { ok: true as const };
+
+    if (!STATUS_TRANSITIONS[current].includes(next)) {
+      return {
+        ok: false as const,
+        error: `不能从「${EVENT_STATUS_LABEL[current]}」改成「${EVENT_STATUS_LABEL[next]}」`,
+      };
+    }
+
+    await client.query("UPDATE events SET status = $2 WHERE id = $1", [eventId, next]);
+    return { ok: true as const };
+  });
+}
+
+/**
+ * 编辑活动基本信息。
+ *
+ * 已结束的活动不允许再改：那是历史记录，改了会让「当时是什么活动」失真。
+ * 名额上限可以改小 —— 但不主动踢人（现有报名者保留，新报名被挡住）。
+ */
+export async function updateEvent(
+  eventId: string,
+  input: {
+    title: string;
+    description: string | null;
+    startAt: Date;
+    location: string | null;
+    capacity: number;
+    registrationDeadline: Date | null;
+  },
+): Promise<EventActionResult> {
+  return withTransaction(async (client) => {
+    const row = await client.query<{ status: EventStatus }>(
+      "SELECT status FROM events WHERE id = $1 FOR UPDATE",
+      [eventId],
+    );
+    const current = row.rows[0]?.status;
+    if (!current) return { ok: false as const, error: "活动不存在" };
+    if (current === "finished") {
+      return { ok: false as const, error: "已结束的活动不能再修改" };
+    }
+
+    await client.query(
+      `UPDATE events
+          SET title = $2, description = $3, start_at = $4, location = $5,
+              capacity = $6, registration_deadline = $7
+        WHERE id = $1`,
+      [
+        eventId,
+        input.title,
+        input.description,
+        input.startAt,
+        input.location,
+        input.capacity,
+        input.registrationDeadline,
+      ],
+    );
+    return { ok: true as const };
+  });
+}
+
+/**
+ * 删除活动。
+ *
+ * 只允许删**草稿且无人报名**的 —— 已经有比赛结果的活动更不能删
+ * （那会连带删掉积分流水，破坏 ELO 链）。
+ */
+export async function deleteEvent(eventId: string): Promise<EventActionResult> {
+  return withTransaction(async (client) => {
+    const row = await client.query<{ status: EventStatus }>(
+      "SELECT status FROM events WHERE id = $1 FOR UPDATE",
+      [eventId],
+    );
+    const current = row.rows[0]?.status;
+    if (!current) return { ok: false as const, error: "活动不存在" };
+    if (current !== "draft") {
+      return { ok: false as const, error: "只能删除草稿状态的活动" };
+    }
+
+    const regs = await client.query<{ n: string }>(
+      "SELECT count(*)::text AS n FROM event_registrations WHERE event_id = $1",
+      [eventId],
+    );
+    if (regs.rows[0] && regs.rows[0].n !== "0") {
+      return { ok: false as const, error: "已有报名记录，不能删除" };
+    }
+
+    await client.query("DELETE FROM events WHERE id = $1", [eventId]);
+    return { ok: true as const };
+  });
 }
 
 // ---------------------------------------------------------------------------

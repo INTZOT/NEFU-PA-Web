@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     capacity: String(form.get("capacity") ?? ""),
     registrationDeadline: String(form.get("registrationDeadline") ?? ""),
     status: String(form.get("status") ?? ""),
+    mode: String(form.get("mode") ?? ""),
   });
 
   if (!parsed.ok) {
