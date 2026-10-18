@@ -141,7 +141,9 @@ export function SiteNav({ user }: { user: NavUser | null }) {
                 aria-label="管理后台"
                 title="管理后台"
                 className={[
-                  "hidden rounded-control p-2 transition sm:block",
+                  // ⚠️ 不能加 `hidden sm:block`：移动端底部标签栏只有 5 个主标签，
+                  // 不含「管理」—— 一旦头部也藏起来，管理员在手机上就**完全进不去后台**。
+                  "shrink-0 rounded-control p-2 transition",
                   pathname.startsWith("/admin")
                     ? "bg-brand-soft text-brand-ink"
                     : "text-ink-muted hover:bg-surface-muted hover:text-ink",

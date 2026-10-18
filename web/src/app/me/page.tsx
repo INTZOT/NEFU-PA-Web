@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
+import { canEnterAdmin } from "@/lib/roles";
 import { query, queryOne } from "@/lib/db";
 import { listPendingForUser } from "@/modules/event/pairing";
 import { listMine as listMyEvents } from "@/modules/event/service";
@@ -214,6 +215,42 @@ export default async function MePage({
               </span>
             ) : null}
           </Link>
+        </div>
+
+        {/*
+         * 二级入口。
+         *
+         * 为什么需要这一块：
+         *   移动端底部标签栏只有 5 个位置（首页/活动/约球/排行/我的），
+         *   于是「公告」「相册」「社团介绍」「管理后台」在手机上就没有入口了。
+         *   实际已经出现过「手机上点不到管理页面」—— 这里是补回来的地方。
+         *
+         * 不做成第 6 个标签：5 个是移动端的舒适上限，再多每个都变得难点。
+         */}
+        <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+          {[
+            { href: "/announcements", label: "公告" },
+            { href: "/gallery", label: "相册" },
+            { href: "/club", label: "社团介绍" },
+            ...(canEnterAdmin(user)
+              ? [{ href: "/admin", label: "管理后台" }]
+              : []),
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={
+                item.href === "/admin"
+                  ? "flex items-center justify-between rounded-control border border-brand/25 bg-brand-soft px-3 py-2 font-medium text-brand-ink transition hover:border-brand/50"
+                  : "flex items-center justify-between rounded-control border border-line px-3 py-2 text-ink-muted transition hover:border-brand/40 hover:text-ink"
+              }
+            >
+              <span>{item.label}</span>
+              <span aria-hidden className="text-ink-subtle">
+                →
+              </span>
+            </Link>
+          ))}
         </div>
 
         <dl className="mt-3 grid grid-cols-2 gap-y-2 text-sm">
