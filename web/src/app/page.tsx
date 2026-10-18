@@ -86,7 +86,7 @@ export default async function HomePage() {
                   </ButtonLink>
                   <ButtonLink
                     href="/me"
-                    className="!border-white/40 !bg-transparent !text-white hover:!border-white"
+                    className="!bg-white/15 !text-white ring-1 ring-inset ring-white/40 backdrop-blur hover:!bg-white/25"
                   >
                     个人主页
                   </ButtonLink>
@@ -101,7 +101,7 @@ export default async function HomePage() {
                   </ButtonLink>
                   <ButtonLink
                     href="/login"
-                    className="!border-white/40 !bg-transparent !text-white hover:!border-white"
+                    className="!bg-white/15 !text-white ring-1 ring-inset ring-white/40 backdrop-blur hover:!bg-white/25"
                   >
                     已注册，去登录
                   </ButtonLink>
