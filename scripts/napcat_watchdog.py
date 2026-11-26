@@ -97,6 +97,34 @@ COOLDOWN_SECONDS = int(os.environ.get("WATCHDOG_COOLDOWN", "1800"))
 # 看多久之前的日志用来判断是否被踢
 LOG_LOOKBACK = os.environ.get("WATCHDOG_LOOKBACK", "40m")
 
+# ---------------------------------------------------------------------------
+# 登录态已失效时的「保活二维码」
+# ---------------------------------------------------------------------------
+#
+# 背景（2026-11 实测）：QQ 会话被服务端作废后，LLBot **不会**主动重新登录 ——
+# 它只是一遍遍重试心跳然后失败。而自动刷新二维码的逻辑在 10 张过期后就停了。
+# 结果是：管理员打开面板也**没有码可扫**，只能干等有人手动重启容器。
+# 实测曾因此连续掉线 6 天。
+#
+# 因此这里主动重启协议端，让二维码保持新鲜。
+# 取 10 分钟：二维码每张 2 分钟、自动刷新 10 张（约 20 分钟窗口），
+# 每 10 分钟重启一次可保证「任意时刻打开面板都能扫到有效的码」。
+QR_REFRESH_SECONDS = int(os.environ.get("WATCHDOG_QR_REFRESH", "600"))
+
+# 连续离线多久就认定「必须重启」——
+# 覆盖「既没被踢、session_dead 也没认出来」的第三种情况：
+# 实测 LLBot 掉登录态后，心跳一直失败(-10003)、既不重登也不再出二维码，
+# 而日志里没有 kick 标记 —— 只看 kick 会永远不动。
+OFFLINE_RESTART_SECONDS = int(os.environ.get("WATCHDOG_OFFLINE_RESTART", "600"))
+
+# 通知节流：同一件事每天最多提醒管理员一次（用 dedupe_key 落到日期）。
+NOTIFY_SECONDS = int(os.environ.get("WATCHDOG_NOTIFY_INTERVAL", "86400"))
+
+# 镜像清理：每个版本部署都会留下一个镜像，从不清会一直涨。
+# 实测 101 个镜像、13.7GB，其中 7.4GB 可回收。
+PRUNE_SECONDS = int(os.environ.get("WATCHDOG_PRUNE_INTERVAL", "86400"))
+PRUNE_UNTIL = os.environ.get("WATCHDOG_PRUNE_UNTIL", "168h")
+
 DOCKER = os.environ.get("DOCKER_BIN", "/usr/bin/docker")
 
 
@@ -221,6 +249,125 @@ def write_state(state: dict) -> None:
     tmp.replace(STATE_FILE)
 
 
+
+# ---------------------------------------------------------------------------
+# 登录态失效时的处置（保活二维码 / 通知 / 清理）
+# ---------------------------------------------------------------------------
+
+
+def _sql_escape(text: str) -> str:
+    """单引号转义（文本由本脚本生成，转义是习惯性的纵深防御）。"""
+    return text.replace("'", "''")
+
+
+def notify_admins(state: dict, now: int, dry_run: bool) -> None:
+    """给所有管理员写一条站内通知（每天最多一次）。
+
+    为什么用站内通知：机器人掉线就没法用它发 QQ 消息，项目也没有邮件服务。
+    而站内通知在导航栏有红点，管理员只要打开网站就会看到 ——
+    这是现有渠道里唯一能触达的。
+
+    ⚠️ 直接写库而不是调 web 接口：看门狗跑在宿主机、没有登录态。
+    失败只记日志，绝不影响看门狗的主职责。
+    """
+    last = int(state.get("lastNotifyAt") or 0)
+    if last and now - last < NOTIFY_SECONDS:
+        return
+
+    if dry_run:
+        log("[dry-run] 本应通知管理员「机器人掉线需扫码」")
+        return
+
+    dedupe = "bot.session_dead:" + time.strftime("%Y-%m-%d", time.localtime(now))
+    title = _sql_escape("机器人掉线，需要扫码重新登录")
+    body = _sql_escape(
+        "QQ 登录态已被服务端作废。已自动重启协议端保持二维码可用，"
+        "请到「管理后台」扫码登录。"
+    )
+    sql = (
+        "INSERT INTO notifications (user_id, kind, title, body, link, dedupe_key) "
+        "SELECT u.id, 'bot.session_dead', '" + title + "', '" + body + "', "
+        "'/admin', '" + dedupe + "' "
+        "FROM users u WHERE u.role IN ('admin','super_admin') "
+        "AND NOT EXISTS (SELECT 1 FROM notifications n "
+        "WHERE n.user_id = u.id AND n.dedupe_key = '" + dedupe + "')"
+    )
+    try:
+        res = compose(
+            "exec", "-T", "db", "psql", "-U", "nefu", "-d", "nefu_pa", "-c", sql,
+            timeout=60,
+        )
+        if res.returncode == 0:
+            state["lastNotifyAt"] = now
+            state["lastNotifyResult"] = "ok"
+            log("已给管理员写入站内通知")
+        else:
+            state["lastNotifyResult"] = "failed"
+            log("写入通知失败：" + (res.stderr or "").strip()[:160])
+    except Exception as exc:  # noqa: BLE001
+        state["lastNotifyResult"] = "failed"
+        log(f"写入通知异常：{exc}")
+
+
+def prune_images(state: dict, now: int, dry_run: bool) -> None:
+    """清理陈旧镜像（每天最多一次）。
+
+    每个版本部署都会留下一个镜像。实测累积到 101 个 / 13.7GB，
+    其中 7.4GB 已不再被任何容器使用 —— 而磁盘只有 40G。
+    """
+    last = int(state.get("lastPruneAt") or 0)
+    if last and now - last < PRUNE_SECONDS:
+        return
+    if dry_run:
+        log("[dry-run] 本应清理 7 天前的无引用镜像")
+        return
+    try:
+        res = subprocess.run(
+            [DOCKER, "image", "prune", "-af", "--filter", "until=" + PRUNE_UNTIL],
+            capture_output=True, text=True, timeout=300,
+        )
+        ok = res.returncode == 0
+        state["lastPruneAt"] = now
+        state["lastPruneResult"] = "ok" if ok else (res.stderr or "").strip()[:120]
+        log("清理镜像：" + ("已完成" if ok else state["lastPruneResult"]))
+    except Exception as exc:  # noqa: BLE001
+        state["lastPruneResult"] = f"failed: {exc}"
+        log(f"清理镜像异常：{exc}")
+
+
+def handle_session_dead(proto: dict, state: dict, now: int, dry_run: bool) -> None:
+    """登录态已失效的统一处置：保活二维码 + 通知 + 清理。
+
+    三件事触发条件完全相同（会话死了），放一起才不会漏。
+    """
+    last = int(state.get("lastQrRefreshAt") or 0)
+    if now - last >= QR_REFRESH_SECONDS:
+        if dry_run:
+            log(f"[dry-run] 本应重启 {proto['service']} 以刷新二维码")
+        else:
+            try:
+                res = compose(
+                    "--profile", proto["profile"], "restart", proto["service"],
+                    timeout=180,
+                )
+                ok = res.returncode == 0
+                state["lastQrRefreshAt"] = now
+                state["lastQrRefreshResult"] = "restarted" if ok else "failed"
+                log("登录态失效 → 重启 " + proto["service"] + " 刷新二维码："
+                    + ("完成" if ok else "失败"))
+            except Exception as exc:  # noqa: BLE001
+                state["lastQrRefreshAt"] = now
+                state["lastQrRefreshResult"] = f"failed: {exc}"
+                log(f"重启刷新二维码异常：{exc}")
+    else:
+        log("二维码刷新冷却中（已过 " + str(now - last) + "s / 窗口 "
+            + str(QR_REFRESH_SECONDS) + "s）")
+
+    notify_admins(state, now, dry_run)
+    prune_images(state, now, dry_run)
+    state["lastSkipReason"] = "session-dead"
+
+
 def main() -> int:
     dry_run = "--dry-run" in sys.argv
     state = read_state()
@@ -238,13 +385,13 @@ def main() -> int:
     )
 
     if bot_connected():
-        # 已连接：清掉「上次尝试」的痕迹，面板上就不会一直挂着告警
+        # 已连接：清掉「离线计时」与「上次尝试」的痕迹，面板上不会一直挂着告警
+        state.pop("offlineSince", None)
         if state.get("lastAttemptAt"):
             state["recoveredAt"] = now
             state.pop("lastAttemptAt", None)
             state.pop("lastAttemptResult", None)
         state.pop("lastSkipReason", None)
-        write_state(state)
         svc = current["service"] if current else "未知"
         if state["sessionDead"]:
             # 连接看着是好的，但登录态已失效 —— 必须点明，否则会误以为一切正常。
@@ -252,8 +399,14 @@ def main() -> int:
                 f"⚠️ {svc} 连接看似正常，但登录态已失效（假在线）——"
                 "机器人实际收不到消息，需要人工扫码重新登录"
             )
+            # 关键：**不要只打日志**。会话已废时 LLBot 不会自己重新登录，
+            # 也不会再刷新二维码；不主动重启的话，管理员连「扫码」都做不到。
+            if current:
+                handle_session_dead(current, state, now, dry_run)
         else:
             log(f"协议端已连接（当前为 {svc}），无需处理")
+            prune_images(state, now, dry_run)
+        write_state(state)
         return 0
 
     log("协议端未连接")
@@ -268,16 +421,40 @@ def main() -> int:
         return 0
 
     if state["sessionDead"]:
-        # 登录态已被服务端作废，本地凭据一并失效 —— 重启恢复不了。
-        # 不做无谓重启，如实记录「需要人工扫码」，让人从面板上看到。
-        log(f"{proto['service']} 登录态已失效（需人工扫码），重启无用，本次不动")
-        state["lastSkipReason"] = "session-dead"
+        # 登录态已被服务端作废，本地凭据一并失效 —— 重启**不能**恢复登录。
+        #
+        # 但这里曾经据此「什么都不做」，那是个死锁：
+        #   LLBot 不会主动重新登录，二维码也不会再刷新
+        #   → 管理员打开面板没有码可扫 → 只能等有人手动重启容器。
+        # 实测因此连续掉线 6 天。
+        #
+        # 现在改为：定期重启以**保持二维码新鲜**，并通知管理员来扫。
+        log(f"{proto['service']} 登录态已失效 —— 保活二维码并通知管理员")
+        handle_session_dead(proto, state, now, dry_run)
         write_state(state)
         return 0
 
     if not kicked_offline(proto["container"]):
-        log(f"{proto['service']} 近期日志里没有被踢记录 —— 可能正在启动，本次不动")
-        state["lastSkipReason"] = "not-kicked"
+        # 没有被踢记录：可能只是容器在启动中，先等一会儿。
+        # 但**不能无限等** —— 实测存在第三种情况：
+        #   心跳一直失败(-10003)、既不重新登录也不再出二维码、日志里却没有 kick 标记。
+        # 只看 kick 的话，这种状态会永远「本次不动」。
+        since = int(state.get("offlineSince") or now)
+        state["offlineSince"] = since
+        elapsed = now - since
+        if elapsed < OFFLINE_RESTART_SECONDS:
+            log(
+                f"{proto['service']} 未连接且无被踢记录 —— 可能在启动，"
+                f"已等待 {elapsed}s / {OFFLINE_RESTART_SECONDS}s"
+            )
+            state["lastSkipReason"] = "not-kicked"
+            write_state(state)
+            return 0
+        log(
+            f"{proto['service']} 已连续 {elapsed}s 未连接且无被踢记录 —— "
+            "按「需要刷新登录」处理（重启以重新生成二维码）"
+        )
+        handle_session_dead(proto, state, now, dry_run)
         write_state(state)
         return 0
 
